@@ -2,7 +2,7 @@
 
 **Author:** ClacyWorld
 
-**Version:** 1.0.1
+**Version:** 1.0.2
 
 Боевой пропуск для Paper: две ветки наград, задания трёх категорий, SQLite-экономика «Боевой опыт» и PlaceholderAPI.
 
@@ -14,7 +14,7 @@
 mvn -B clean package
 ```
 
-JAR появится в `target/CW-BattlePass-1.0.1.jar`. GitHub Actions также собирает его при каждом push в `main` и публикует как артефакт workflow **Build CW-BattlePass**.
+JAR появится в `target/CW-BattlePass-1.0.2.jar`. GitHub Actions также собирает его при каждом push в `main` и публикует как артефакт workflow **Build CW-BattlePass**.
 
 ## Установка
 
@@ -63,3 +63,8 @@ JAR появится в `target/CW-BattlePass-1.0.1.jar`. GitHub Actions так�
 - SQL queries use prepared statements. Never grant `anarchybp.admin` to untrusted users.
 - The optional `commands` reward field executes commands as the server console. Only trusted administrators should be allowed to edit `config.yml`; use only commands you trust.
 - The plugin has received a source-level review, not a penetration test or a live multiplayer exploit test.
+
+
+## Crafting progress fix (1.0.2)
+
+Crafting quests count the actual increase in the player's inventory and cursor after a crafting action, rather than only the result amount of one recipe. Shift-click batches (for example, 128 torches crafted in one action) are coalesced and measured once per player per tick to avoid double counting when the server emits more than one craft event for a batch.
