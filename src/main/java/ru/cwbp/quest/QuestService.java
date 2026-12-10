@@ -53,8 +53,8 @@ public final class QuestService {
             for (Map<?, ?> raw : plugin.getConfig().getMapList(path)) {
                 String id = string(raw, "id", "");
                 String typeName = string(raw, "type", "");
-                if (id.isBlank()) {
-                    plugin.getLogger().warning("Quest without id in " + path + " was skipped.");
+                if (!id.matches("[A-Za-z0-9_-]{1,64}")) {
+                    plugin.getLogger().warning("Quest with invalid id in " + path + " was skipped.");
                     continue;
                 }
                 QuestType type;
@@ -117,6 +117,7 @@ public final class QuestService {
             return;
         }
         PlayerData data = plugin.getData(player);
+        ensureQuests(player, data);
         for (QuestCategory category : QuestCategory.values()) {
             if (category == QuestCategory.PREMIUM && !player.hasPermission("cwbp.premium")) {
                 continue;
@@ -131,7 +132,8 @@ public final class QuestService {
                     continue;
                 }
 
-                int newProgress = Math.min(definition.amount(), progress.getProgress() + amount);
+                int newProgress = (int) Math.min((long) definition.amount(),
+                        (long) progress.getProgress() + amount);
                 progress.setProgress(newProgress);
                 data.markDirty();
                 if (newProgress >= definition.amount()) {
@@ -182,12 +184,12 @@ public final class QuestService {
     private long resetDurationSeconds(QuestCategory category) {
         FileConfiguration config = plugin.getConfig();
         return switch (category) {
-            case STANDARD -> Math.max(1L, config.getLong("quests.reset-hours.standard", 4L)) * 3600L;
-            case MEDIUM -> Math.max(1L, config.getLong("quests.reset-hours.medium", 24L)) * 3600L;
+            case STANDARD -> Math.min(8760L, Math.max(1L, config.getLong("quests.reset-hours.standard", 4L))) * 3600L;
+            case MEDIUM -> Math.min(8760L, Math.max(1L, config.getLong("quests.reset-hours.medium", 24L))) * 3600L;
             case PREMIUM -> {
                 String mode = config.getString("quests.premium-reset", "DAILY");
                 if ("SEASON".equalsIgnoreCase(mode)) {
-                    yield Math.max(1L, config.getLong("season.duration-days", 30L)) * 86400L;
+                    yield Math.min(3650L, Math.max(1L, config.getLong("season.duration-days", 30L))) * 86400L;
                 }
                 yield 86400L;
             }
@@ -195,11 +197,13 @@ public final class QuestService {
     }
 
     private int requiredCount(QuestCategory category) {
-        return Math.max(0, plugin.getConfig().getInt("quests.active-count." + category.key(), switch (category) {
+        int maximum = switch (category) {
             case STANDARD -> 4;
             case MEDIUM -> 3;
             case PREMIUM -> 4;
-        }));
+        };
+        return Math.max(0, Math.min(maximum,
+                plugin.getConfig().getInt("quests.active-count." + category.key(), maximum)));
     }
 
     private String string(Map<?, ?> map, String key, String fallback) {
