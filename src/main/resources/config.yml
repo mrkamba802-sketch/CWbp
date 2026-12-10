@@ -1,0 +1,638 @@
+# CW-BattlePass | Основная конфигурация
+# /bp reload перечитывает этот файл. Изменение пула заданий не заменяет уже выпавшие задания до их сброса.
+
+season:
+  duration-days: 30
+
+battlepass:
+  # Уровень открывается при достижении указанного общего сезонного опыта.
+  # /bp take списывает баланс магазина, но не уменьшает totalEarned.
+  levels:
+    - level: 1
+      xp: 0
+      free:
+        material: IRON_INGOT
+        amount: 8
+        name: "&fНабор железа"
+        commands: []
+      premium:
+        material: GOLD_INGOT
+        amount: 12
+        name: "&6Золотой запас"
+        commands: []
+    - level: 2
+      xp: 8
+      free:
+        material: BREAD
+        amount: 16
+        name: "&eЗапас провизии"
+        commands: []
+      premium:
+        material: DIAMOND
+        amount: 2
+        name: "&bАлмазная награда"
+        commands: []
+    - level: 3
+      xp: 20
+      free:
+        material: COAL
+        amount: 32
+        name: "&8Топливо шахтёра"
+        commands: []
+      premium:
+        material: GOLDEN_APPLE
+        amount: 2
+        name: "&6Золотые яблоки"
+        commands: []
+    - level: 4
+      xp: 35
+      free:
+        material: EXPERIENCE_BOTTLE
+        amount: 12
+        name: "&aБутылочки опыта"
+        commands: []
+      premium:
+        material: EMERALD
+        amount: 16
+        name: "&aИзумрудный запас"
+        commands: []
+    - level: 5
+      xp: 55
+      free:
+        material: OBSIDIAN
+        amount: 8
+        name: "&5Обсидиановый блок"
+        commands: []
+      premium:
+        material: ENDER_PEARL
+        amount: 16
+        name: "&5Эндер-жемчуг"
+        commands: []
+    - level: 6
+      xp: 80
+      free:
+        material: IRON_BLOCK
+        amount: 4
+        name: "&fЖелезные блоки"
+        commands: []
+      premium:
+        material: DIAMOND_BLOCK
+        amount: 2
+        name: "&bАлмазные блоки"
+        commands: []
+    - level: 7
+      xp: 110
+      free:
+        material: GOLDEN_CARROT
+        amount: 16
+        name: "&6Золотая морковь"
+        commands: []
+      premium:
+        material: SHULKER_SHELL
+        amount: 4
+        name: "&dПанцири шалкера"
+        commands: []
+    - level: 8
+      xp: 145
+      free:
+        material: LAPIS_LAZULI
+        amount: 48
+        name: "&9Лазурит"
+        commands: []
+      premium:
+        material: TOTEM_OF_UNDYING
+        amount: 1
+        name: "&eТотем бессмертия"
+        commands: []
+    - level: 9
+      xp: 185
+      free:
+        material: AMETHYST_SHARD
+        amount: 32
+        name: "&dАметисты"
+        commands: []
+      premium:
+        material: NETHERITE_SCRAP
+        amount: 4
+        name: "&8Незеритовый лом"
+        commands: []
+    - level: 10
+      xp: 230
+      free:
+        material: DIAMOND
+        amount: 4
+        name: "&bАлмазный запас"
+        commands: []
+      premium:
+        material: NETHERITE_INGOT
+        amount: 1
+        name: "&8Незеритовый слиток"
+        commands: []
+    - level: 11
+      xp: 280
+      free:
+        material: EXPERIENCE_BOTTLE
+        amount: 24
+        name: "&aБольшой запас опыта"
+        commands: []
+      premium:
+        material: ENCHANTED_GOLDEN_APPLE
+        amount: 1
+        name: "&6Зачарованное золотое яблоко"
+        commands: []
+    - level: 12
+      xp: 335
+      free:
+        material: EMERALD_BLOCK
+        amount: 3
+        name: "&aИзумрудные блоки"
+        commands: []
+      premium:
+        material: NETHERITE_SCRAP
+        amount: 12
+        name: "&8Незеритовый резерв"
+        commands: []
+    - level: 13
+      xp: 395
+      free:
+        material: DIAMOND_BLOCK
+        amount: 2
+        name: "&bАлмазные блоки"
+        commands: []
+      premium:
+        material: SHULKER_BOX
+        amount: 1
+        name: "&dШалкеровый ящик"
+        commands: []
+    - level: 14
+      xp: 460
+      free:
+        material: NETHER_STAR
+        amount: 1
+        name: "&fЗвезда сезона"
+        commands: []
+      premium:
+        material: BEACON
+        amount: 1
+        name: "&bМаяк чемпиона"
+        commands: []
+
+quests:
+  active-count:
+    standard: 4
+    medium: 3
+    premium: 4
+
+  reset-hours:
+    standard: 4
+    medium: 24
+
+  # DAILY — каждые 24 часа; SEASON — один раз за длительность сезона из season.duration-days.
+  premium-reset: DAILY
+
+  pools:
+    standard:
+      - id: s_kill_players
+        name: "&cОхота на игроков"
+        description: "&7Победите в PvP-сражениях."
+        type: KILL_PLAYER
+        target: ANY
+        amount: 1
+        reward: 2
+        icon: IRON_SWORD
+      - id: s_iron_miner
+        name: "&fЖелезная шахта"
+        description: "&7Добудьте железную руду."
+        type: MINE_BLOCK
+        target: IRON_ORE
+        amount: 32
+        reward: 2
+        icon: RAW_IRON
+      - id: s_creeper_hunt
+        name: "&aОхотник на криперов"
+        description: "&7Победите криперов."
+        type: KILL_MOB
+        target: CREEPER
+        amount: 8
+        reward: 4
+        icon: GUNPOWDER
+      - id: s_torch_crafter
+        name: "&eСвет в шахте"
+        description: "&7Создайте факелы."
+        type: CRAFT_ITEM
+        target: TORCH
+        amount: 64
+        reward: 2
+        icon: TORCH
+      - id: s_fisher
+        name: "&bРыбацкая удача"
+        description: "&7Поймайте любую рыбу."
+        type: FISH
+        target: ANY_FISH
+        amount: 4
+        reward: 2
+        icon: COD
+      - id: s_active_time
+        name: "&aВремя в игре"
+        description: "&7Проведите время на сервере."
+        type: PLAY_TIME
+        target: ANY
+        amount: 45
+        reward: 4
+        icon: CLOCK
+      - id: s_coal_miner
+        name: "&8Угольный пласт"
+        description: "&7Добудьте угольную руду."
+        type: MINE_BLOCK
+        target: COAL_ORE
+        amount: 48
+        reward: 2
+        icon: COAL
+      - id: s_blaze_hunt
+        name: "&6Пламенный рубеж"
+        description: "&7Победите ифритов."
+        type: KILL_MOB
+        target: BLAZE
+        amount: 6
+        reward: 4
+        icon: BLAZE_ROD
+      - id: s_pvp_three
+        name: "&cТри победы"
+        description: "&7Победите трёх игроков."
+        type: KILL_PLAYER
+        target: ANY
+        amount: 3
+        reward: 4
+        icon: SHIELD
+      - id: s_bread
+        name: "&eХлебный запас"
+        description: "&7Создайте хлеб."
+        type: CRAFT_ITEM
+        target: BREAD
+        amount: 32
+        reward: 2
+        icon: BREAD
+      - id: s_ore_mix
+        name: "&bГорная вылазка"
+        description: "&7Добудьте любую руду."
+        type: MINE_BLOCK
+        target: ANY_ORE
+        amount: 16
+        reward: 4
+        icon: IRON_PICKAXE
+      - id: s_zombie
+        name: "&2Ночная зачистка"
+        description: "&7Победите зомби."
+        type: KILL_MOB
+        target: ZOMBIE
+        amount: 20
+        reward: 2
+        icon: ROTTEN_FLESH
+      - id: s_cod
+        name: "&bУлов дня"
+        description: "&7Поймайте треску."
+        type: FISH
+        target: COD
+        amount: 8
+        reward: 4
+        icon: COD
+      - id: s_stone
+        name: "&7Каменный карьер"
+        description: "&7Добудьте каменные блоки."
+        type: MINE_BLOCK
+        target: STONE
+        amount: 128
+        reward: 2
+        icon: STONE
+      - id: s_more_torches
+        name: "&eФакельщик"
+        description: "&7Создайте ещё больше факелов."
+        type: CRAFT_ITEM
+        target: TORCH
+        amount: 128
+        reward: 4
+        icon: TORCH
+
+    medium:
+      - id: m_warden
+        name: "&5Глубинный страж"
+        description: "&7Победите хранителя."
+        type: KILL_MOB
+        target: WARDEN
+        amount: 1
+        reward: 3
+        icon: SCULK_CATALYST
+      - id: m_diamond
+        name: "&bАлмазная жила"
+        description: "&7Добудьте алмазную руду."
+        type: MINE_BLOCK
+        target: DIAMOND_ORE
+        amount: 12
+        reward: 5
+        icon: DIAMOND
+      - id: m_golden_apple
+        name: "&6Золотой рацион"
+        description: "&7Создайте золотые яблоки."
+        type: CRAFT_ITEM
+        target: GOLDEN_APPLE
+        amount: 8
+        reward: 2
+        icon: GOLDEN_APPLE
+      - id: m_players
+        name: "&cАрена анархии"
+        description: "&7Победите игроков в PvP."
+        type: KILL_PLAYER
+        target: ANY
+        amount: 8
+        reward: 3
+        icon: IRON_SWORD
+      - id: m_fishing
+        name: "&bМорской промысел"
+        description: "&7Поймайте рыбу."
+        type: FISH
+        target: ANY_FISH
+        amount: 20
+        reward: 5
+        icon: FISHING_ROD
+      - id: m_obsidian
+        name: "&5Тёмный камень"
+        description: "&7Добудьте обсидиан."
+        type: MINE_BLOCK
+        target: OBSIDIAN
+        amount: 24
+        reward: 2
+        icon: OBSIDIAN
+      - id: m_blaze
+        name: "&6Сердце Нижнего мира"
+        description: "&7Победите ифритов."
+        type: KILL_MOB
+        target: BLAZE
+        amount: 20
+        reward: 3
+        icon: BLAZE_ROD
+      - id: m_playtime
+        name: "&aДолгая смена"
+        description: "&7Проведите время на сервере."
+        type: PLAY_TIME
+        target: ANY
+        amount: 120
+        reward: 5
+        icon: CLOCK
+      - id: m_copper
+        name: "&6Медная жила"
+        description: "&7Добудьте медную руду."
+        type: MINE_BLOCK
+        target: COPPER_ORE
+        amount: 64
+        reward: 2
+        icon: RAW_COPPER
+      - id: m_creepers
+        name: "&aОпасная пороховая смесь"
+        description: "&7Победите криперов."
+        type: KILL_MOB
+        target: CREEPER
+        amount: 32
+        reward: 3
+        icon: GUNPOWDER
+      - id: m_emerald
+        name: "&aТорговый путь"
+        description: "&7Добудьте изумрудную руду."
+        type: MINE_BLOCK
+        target: EMERALD_ORE
+        amount: 8
+        reward: 5
+        icon: EMERALD
+      - id: m_craft_lantern
+        name: "&eСвет фонарей"
+        description: "&7Создайте фонари."
+        type: CRAFT_ITEM
+        target: LANTERN
+        amount: 24
+        reward: 2
+        icon: LANTERN
+      - id: m_enderman
+        name: "&5Странники Края"
+        description: "&7Победите эндерменов."
+        type: KILL_MOB
+        target: ENDERMAN
+        amount: 16
+        reward: 3
+        icon: ENDER_PEARL
+      - id: m_gold
+        name: "&6Золотой рудник"
+        description: "&7Добудьте золотую руду."
+        type: MINE_BLOCK
+        target: GOLD_ORE
+        amount: 48
+        reward: 5
+        icon: RAW_GOLD
+      - id: m_baked_potato
+        name: "&eПолевой рацион"
+        description: "&7Создайте печёный картофель."
+        type: CRAFT_ITEM
+        target: BAKED_POTATO
+        amount: 32
+        reward: 2
+        icon: BAKED_POTATO
+      - id: m_skeletons
+        name: "&fКостяной патруль"
+        description: "&7Победите скелетов."
+        type: KILL_MOB
+        target: SKELETON
+        amount: 24
+        reward: 3
+        icon: BONE
+      - id: m_redstone
+        name: "&cКрасная пыль"
+        description: "&7Добудьте редстоуновую руду."
+        type: MINE_BLOCK
+        target: REDSTONE_ORE
+        amount: 48
+        reward: 5
+        icon: REDSTONE
+      - id: m_crafting
+        name: "&bМастер верстака"
+        description: "&7Создайте компасы."
+        type: CRAFT_ITEM
+        target: COMPASS
+        amount: 12
+        reward: 2
+        icon: COMPASS
+      - id: m_forest
+        name: "&2Лесная зачистка"
+        description: "&7Победите пауков."
+        type: KILL_MOB
+        target: SPIDER
+        amount: 30
+        reward: 3
+        icon: STRING
+      - id: m_quartz
+        name: "&fКварцевый пласт"
+        description: "&7Добудьте кварцевую руду."
+        type: MINE_BLOCK
+        target: NETHER_QUARTZ_ORE
+        amount: 64
+        reward: 5
+        icon: QUARTZ
+
+    premium:
+      - id: p_ender_dragon
+        name: "&5Покоритель Края"
+        description: "&7Победите дракона Края."
+        type: KILL_MOB
+        target: ENDER_DRAGON
+        amount: 1
+        reward: 6
+        icon: DRAGON_EGG
+      - id: p_wither
+        name: "&8Охотник на иссушителя"
+        description: "&7Победите иссушителя."
+        type: KILL_MOB
+        target: WITHER
+        amount: 1
+        reward: 8
+        icon: NETHER_STAR
+      - id: p_netherite
+        name: "&8Незеритовая экспедиция"
+        description: "&7Добудьте древние обломки."
+        type: MINE_BLOCK
+        target: ANCIENT_DEBRIS
+        amount: 16
+        reward: 4
+        icon: ANCIENT_DEBRIS
+      - id: p_players
+        name: "&cЛегенда арены"
+        description: "&7Победите игроков в PvP."
+        type: KILL_PLAYER
+        target: ANY
+        amount: 25
+        reward: 1
+        icon: SHIELD
+      - id: p_warden
+        name: "&5Повелитель глубин"
+        description: "&7Победите хранителей."
+        type: KILL_MOB
+        target: WARDEN
+        amount: 3
+        reward: 6
+        icon: SCULK_SHRIEKER
+      - id: p_diamond
+        name: "&bАлмазный карьер"
+        description: "&7Добудьте алмазную руду."
+        type: MINE_BLOCK
+        target: DIAMOND_ORE
+        amount: 48
+        reward: 8
+        icon: DIAMOND_BLOCK
+      - id: p_gold_apples
+        name: "&6Большой золотой запас"
+        description: "&7Создайте золотые яблоки."
+        type: CRAFT_ITEM
+        target: GOLDEN_APPLE
+        amount: 32
+        reward: 4
+        icon: GOLDEN_APPLE
+      - id: p_playtime
+        name: "&aВетеран сервера"
+        description: "&7Проведите время на сервере."
+        type: PLAY_TIME
+        target: ANY
+        amount: 360
+        reward: 1
+        icon: CLOCK
+      - id: p_blaze
+        name: "&6Пламя Нижнего мира"
+        description: "&7Победите ифритов."
+        type: KILL_MOB
+        target: BLAZE
+        amount: 64
+        reward: 6
+        icon: BLAZE_ROD
+      - id: p_emerald
+        name: "&aИзумрудная империя"
+        description: "&7Добудьте изумрудную руду."
+        type: MINE_BLOCK
+        target: EMERALD_ORE
+        amount: 32
+        reward: 8
+        icon: EMERALD_BLOCK
+      - id: p_fishing
+        name: "&bМорской магнат"
+        description: "&7Поймайте рыбу."
+        type: FISH
+        target: ANY_FISH
+        amount: 100
+        reward: 4
+        icon: FISHING_ROD
+      - id: p_totems
+        name: "&eКоллекционер тотемов"
+        description: "&7Победите призывателей."
+        type: KILL_MOB
+        target: EVOKER
+        amount: 20
+        reward: 1
+        icon: TOTEM_OF_UNDYING
+      - id: p_obsidian
+        name: "&5Обсидиановая крепость"
+        description: "&7Добудьте обсидиан."
+        type: MINE_BLOCK
+        target: OBSIDIAN
+        amount: 128
+        reward: 6
+        icon: OBSIDIAN
+      - id: p_crafting
+        name: "&bМастер механизмов"
+        description: "&7Создайте наблюдатели."
+        type: CRAFT_ITEM
+        target: OBSERVER
+        amount: 32
+        reward: 8
+        icon: OBSERVER
+      - id: p_skeletons
+        name: "&fКостяной легион"
+        description: "&7Победите скелетов-иссушителей."
+        type: KILL_MOB
+        target: WITHER_SKELETON
+        amount: 32
+        reward: 4
+        icon: WITHER_SKELETON_SKULL
+      - id: p_nether_ore
+        name: "&cРесурсы Нижнего мира"
+        description: "&7Добудьте кварцевую руду."
+        type: MINE_BLOCK
+        target: NETHER_QUARTZ_ORE
+        amount: 128
+        reward: 1
+        icon: QUARTZ_BLOCK
+      - id: p_ancient_city
+        name: "&8Затерянный город"
+        description: "&7Победите надзирателей."
+        type: KILL_MOB
+        target: WARDEN
+        amount: 5
+        reward: 6
+        icon: SCULK_CATALYST
+      - id: p_redstone
+        name: "&cИнженер анархии"
+        description: "&7Добудьте редстоуновую руду."
+        type: MINE_BLOCK
+        target: REDSTONE_ORE
+        amount: 128
+        reward: 8
+        icon: REDSTONE_BLOCK
+      - id: p_cooked_food
+        name: "&eЗапасы экспедиции"
+        description: "&7Создайте золотую морковь."
+        type: CRAFT_ITEM
+        target: GOLDEN_CARROT
+        amount: 64
+        reward: 4
+        icon: GOLDEN_CARROT
+      - id: p_fight
+        name: "&cГроза арены"
+        description: "&7Победите игроков."
+        type: KILL_PLAYER
+        target: ANY
+        amount: 50
+        reward: 1
+        icon: TOTEM_OF_UNDYING

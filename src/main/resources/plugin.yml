@@ -1,0 +1,26 @@
+name: CW-BattlePass
+version: 1.0.0
+main: ru.cwbp.CWBattlePassPlugin
+api-version: '1.21'
+description: Боевой пропуск с двумя ветками наград, заданиями и валютой
+author: CW-BattlePass
+softdepend:
+  - PlaceholderAPI
+
+commands:
+  bp:
+    description: Управление Боевой Пропуском
+    usage: /bp
+    aliases:
+      - battlepass
+
+permissions:
+  anarchybp.admin:
+    description: Полный доступ к командам администратора CW-BattlePass
+    default: op
+  anarchybp.premium:
+    description: Доступ к премиум-ветке наград
+    default: false
+  cwbp.premium:
+    description: Доступ к премиум-заданиям
+    default: false
