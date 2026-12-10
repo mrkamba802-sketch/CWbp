@@ -4,22 +4,21 @@
 
 menu:
   main:
-    title: "&8✦ &bБоевой пропуск &8| &fСтраница {page}"
-    size: 54
+    title: "&8✦ &bБоевой пропуск"
+    # Первая страница не требует дополнительного декоративного заголовка.
+    legacy-title: "&8✦ &bБоевой пропуск &8| &fСтраница {page}"
+    size: 45
     border:
-      enabled: true
-      material: LIGHT_BLUE_STAINED_GLASS_PANE
-      alternate-material: LIME_STAINED_GLASS_PANE
-      name: " "
+      enabled: false
     slots:
       free: [10, 11, 12, 13, 14, 15, 16]
       levels: [19, 20, 21, 22, 23, 24, 25]
       premium: [28, 29, 30, 31, 32, 33, 34]
-      header: 4
-      previous: 45
-      balance: 49
-      quests: 51
-      next: 53
+      header: -1
+      previous: 36
+      balance: -1
+      quests: 40
+      next: 44
 
   quests:
     title: "&8✦ &bВсе задания Боевого Пропуска"
@@ -52,28 +51,11 @@ menu:
   # Для каждого элемента можно менять material, name, lore, glow.
   # В lore и name поддерживаются плейсхолдеры в фигурных скобках.
   items:
-    main-header:
-      material: NETHER_STAR
-      name: "&b✦ &fБОЕВОЙ ПРОПУСК"
-      lore:
-        - "&7Текущий уровень: &b{current_level}"
-        - "&7Накоплено: &b{total_xp} &7Боевого опыта"
-        - "&7Баланс: &e{balance}"
-        - ""
-        - "&aНажмите на награду, чтобы забрать её."
-      glow: true
     previous:
       material: ARROW
       name: "&e← Назад"
       lore: ["&7Предыдущая страница"]
       glow: false
-    balance:
-      material: SUNFLOWER
-      name: "&eВаш баланс"
-      lore:
-        - "&7Боевой опыт: &b{balance}"
-        - "&7Всего заработано за сезон: &f{total_xp}"
-      glow: true
     quests-button:
       material: BOOK
       name: "&bЗадания Боевого Пропуска"
