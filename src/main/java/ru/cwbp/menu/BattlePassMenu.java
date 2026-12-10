@@ -170,18 +170,6 @@ public final class BattlePassMenu implements Listener {
         setQuestRow(inventory, player, data, QuestCategory.PREMIUM,
                 slots("quests.slots.premium", DEFAULT_QUEST_PREMIUM_SLOTS));
 
-        setConfigured(inventory, "quests.slots.standard-timer",
-                configuredItem("items.standard-timer", Material.CLOCK, "&bОбычные задания",
-                        List.of("&7Обновление через: &f{timer}"), false,
-                        Map.of("timer", timer(data, QuestCategory.STANDARD))));
-        setConfigured(inventory, "quests.slots.medium-timer",
-                configuredItem("items.medium-timer", Material.CLOCK, "&bСредние задания",
-                        List.of("&7Обновление через: &f{timer}"), false,
-                        Map.of("timer", timer(data, QuestCategory.MEDIUM))));
-        setConfigured(inventory, "quests.slots.premium-timer",
-                configuredItem("items.premium-timer", Material.CLOCK, "&bПремиум задания",
-                        List.of("&7Обновление через: &f{timer}"), false,
-                        Map.of("timer", timer(data, QuestCategory.PREMIUM))));
         setConfigured(inventory, "quests.slots.back",
                 configuredItem("items.back", Material.ARROW, "&e← Вернуться к пропуску",
                         List.of("&7Вернуться к наградам"), false, Map.of()));
@@ -258,7 +246,7 @@ public final class BattlePassMenu implements Listener {
             return;
         }
         if (premium && !hasPremiumRewardAccess(player)) {
-            player.sendMessage(CWBattlePassPlugin.color("&cДля премиум-наград требуется право anarchybp.premium."));
+            player.sendMessage(CWBattlePassPlugin.color("&cДля премиум-наград требуется право cwbp.premium."));
             return;
         }
         if (data.getClaimed(premium).contains(levelNumber)) {
@@ -332,7 +320,7 @@ public final class BattlePassMenu implements Listener {
         if (locked) {
             return configuredItem("items.locked-reward", Material.BARRIER,
                     "&c🔒 Премиум-награда уровня {level}",
-                    List.of("&c🔒 Требуется право anarchybp.premium"),
+                    List.of("&c🔒 Требуется право cwbp.premium"),
                     false, placeholders);
         }
 
@@ -467,7 +455,7 @@ public final class BattlePassMenu implements Listener {
     }
 
     private boolean hasPremiumRewardAccess(Player player) {
-        return player.hasPermission("anarchybp.premium");
+        return player.hasPermission("cwbp.premium");
     }
 
     private void fillBorder(Inventory inventory, String section) {
