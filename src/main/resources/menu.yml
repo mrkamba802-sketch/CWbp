@@ -107,7 +107,7 @@ menu:
         - "&c🔒 Требуется право anarchybp.premium"
       glow: false
     level:
-      material: EXPERIENCE_BOTTLE
+      material: AUTO
       name: "&aУровень {level}"
       lore:
         - "&7Необходимо: &b{xp} Боевого опыта"
@@ -176,8 +176,8 @@ menu:
       lore: ["&c🔒 Требуется право cwbp.premium"]
       glow: false
     quest:
-      material: PAPER
-      name: "&b{name}"
+      material: AUTO
+      name: "{lock}{name}"
       lore:
         - "&7Категория: &f{category}"
         - "&7{description}"
@@ -185,5 +185,5 @@ menu:
         - "&eНаграда: &b+{reward} Боевого опыта"
         - "&a{progress_bar} &f{percent}% &7({progress}/{goal})"
         - ""
-        - "&eВыполняйте задание, чтобы получить награду."
+        - "&e{state}"
       glow: false
