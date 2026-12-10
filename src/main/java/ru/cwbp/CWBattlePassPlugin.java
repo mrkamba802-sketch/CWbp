@@ -431,41 +431,61 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     }
 
     private void migrateMenuConfig(File file) {
-        if (menuConfig.getInt("menu.config-version", 0) >= 2) {
+        int configVersion = menuConfig.getInt("menu.config-version", 0);
+        if (configVersion >= 3) {
             return;
         }
 
-        // Migrate unchanged 1.0.3 defaults while preserving custom slot/layout values.
-        if (menuConfig.getInt("menu.main.size", 54) == 54) {
-            menuConfig.set("menu.main.size", 45);
+        if (configVersion < 2) {
+            // Migrate the original six-row layout to the compact five-row layout.
+            if (menuConfig.getInt("menu.main.size", 54) == 54) {
+                menuConfig.set("menu.main.size", 45);
+            }
+            if (menuConfig.getInt("menu.main.slots.header", 4) == 4) {
+                menuConfig.set("menu.main.slots.header", -1);
+            }
+            if (menuConfig.getInt("menu.main.slots.balance", 49) == 49) {
+                menuConfig.set("menu.main.slots.balance", -1);
+            }
+            if (menuConfig.getInt("menu.main.slots.previous", 45) == 45) {
+                menuConfig.set("menu.main.slots.previous", 36);
+            }
+            if (menuConfig.getInt("menu.main.slots.quests", 51) == 51) {
+                menuConfig.set("menu.main.slots.quests", 40);
+            }
+            if (menuConfig.getInt("menu.main.slots.next", 53) == 53) {
+                menuConfig.set("menu.main.slots.next", 44);
+            }
+            if ("&8✦ &bБоевой пропуск &8| &fСтраница {page}".equals(
+                    menuConfig.getString("menu.main.title"))) {
+                menuConfig.set("menu.main.title", "&8✦ &bБоевой пропуск");
+            }
         }
-        if (menuConfig.getBoolean("menu.main.border.enabled", true)) {
-            menuConfig.set("menu.main.border.enabled", false);
+
+        // Version 3: add the requested alternating border and remove the three
+        // standalone quest timer icons. Timers remain in the quest header lore.
+        menuConfig.set("menu.main.border.enabled", true);
+        if (!menuConfig.contains("menu.main.border.material")) {
+            menuConfig.set("menu.main.border.material", "LIGHT_BLUE_STAINED_GLASS_PANE");
         }
-        if (menuConfig.getInt("menu.main.slots.header", 4) == 4) {
-            menuConfig.set("menu.main.slots.header", -1);
+        if (!menuConfig.contains("menu.main.border.alternate-material")) {
+            menuConfig.set("menu.main.border.alternate-material", "LIME_STAINED_GLASS_PANE");
         }
-        if (menuConfig.getInt("menu.main.slots.balance", 49) == 49) {
-            menuConfig.set("menu.main.slots.balance", -1);
+        if (!menuConfig.contains("menu.main.border.name")) {
+            menuConfig.set("menu.main.border.name", " ");
         }
-        if (menuConfig.getInt("menu.main.slots.previous", 45) == 45) {
-            menuConfig.set("menu.main.slots.previous", 36);
-        }
-        if (menuConfig.getInt("menu.main.slots.quests", 51) == 51) {
-            menuConfig.set("menu.main.slots.quests", 40);
-        }
-        if (menuConfig.getInt("menu.main.slots.next", 53) == 53) {
-            menuConfig.set("menu.main.slots.next", 44);
-        }
-        if ("&8✦ &bБоевой пропуск &8| &fСтраница {page}".equals(
-                menuConfig.getString("menu.main.title"))) {
-            menuConfig.set("menu.main.title", "&8✦ &bБоевой пропуск");
-        }
-        menuConfig.set("menu.config-version", 2);
+
+        menuConfig.set("menu.quests.slots.standard-timer", null);
+        menuConfig.set("menu.quests.slots.medium-timer", null);
+        menuConfig.set("menu.quests.slots.premium-timer", null);
+        menuConfig.set("menu.items.standard-timer", null);
+        menuConfig.set("menu.items.medium-timer", null);
+        menuConfig.set("menu.items.premium-timer", null);
+        menuConfig.set("menu.config-version", 3);
 
         try {
             menuConfig.save(file);
-            getLogger().info("Migrated menu.yml to layout version 2.");
+            getLogger().info("Migrated menu.yml to layout version 3.");
         } catch (IOException exception) {
             getLogger().warning("Could not save migrated menu.yml: " + exception.getMessage());
         }
