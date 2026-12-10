@@ -149,21 +149,6 @@ public final class BattlePassMenu implements Listener {
                                 "medium_timer", timer(data, QuestCategory.MEDIUM),
                                 "premium_timer", timer(data, QuestCategory.PREMIUM))));
 
-        setConfigured(inventory, "quests.slots.standard-heading",
-                configuredItem("items.standard-heading", Material.LIGHT_BLUE_STAINED_GLASS_PANE,
-                        "&bОБЫЧНЫЕ ЗАДАНИЯ", List.of("&7Обновление каждые {standard_reset}"),
-                        false, Map.of("standard_reset", plugin.getConfig()
-                                .getString("quests.reset-hours.standard", "4") + " часа")));
-        setConfigured(inventory, "quests.slots.medium-heading",
-                configuredItem("items.medium-heading", Material.LIME_STAINED_GLASS_PANE,
-                        "&aСРЕДНИЕ ЗАДАНИЯ", List.of("&7Обновление каждые {medium_reset}"),
-                        false, Map.of("medium_reset", plugin.getConfig()
-                                .getString("quests.reset-hours.medium", "24") + " часа")));
-        setConfigured(inventory, "quests.slots.premium-heading",
-                configuredItem("items.premium-heading", Material.PURPLE_STAINED_GLASS_PANE,
-                        "&dПРЕМИУМ ЗАДАНИЯ", List.of("&7Доступ по праву cwbp.premium"),
-                        false, Map.of()));
-
         setQuestRow(inventory, player, data, QuestCategory.STANDARD,
                 slots("quests.slots.standard", DEFAULT_STANDARD_SLOTS));
         setQuestRow(inventory, player, data, QuestCategory.MEDIUM,
@@ -174,6 +159,7 @@ public final class BattlePassMenu implements Listener {
         setConfigured(inventory, "quests.slots.back",
                 configuredItem("items.back", Material.ARROW, "&e← Вернуться к пропуску",
                         List.of("&7Вернуться к наградам"), false, Map.of()));
+        fillQuestEmptySlots(inventory);
 
         player.openInventory(inventory);
     }
@@ -433,6 +419,24 @@ public final class BattlePassMenu implements Listener {
                                 progress.isCompleted() ? "&a✔ ВЫПОЛНЕНО" : "&eВыполняйте задание, чтобы получить награду."),
                         progress.isCompleted(), placeholders));
             }
+        }
+    }
+
+    private void fillQuestEmptySlots(Inventory inventory) {
+        String path = "quests.border.";
+        Material first = material(menu().getString(path + "material", "LIGHT_BLUE_STAINED_GLASS_PANE"),
+                Material.LIGHT_BLUE_STAINED_GLASS_PANE);
+        String alternateName = menu().getString(path + "alternate-material", "LIME_STAINED_GLASS_PANE");
+        Material second = alternateName == null || alternateName.isBlank()
+                ? first : material(alternateName, first);
+        String paneName = menu().getString(path + "name", " ");
+
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            if (inventory.getItem(slot) != null) {
+                continue;
+            }
+            Material selected = slot % 2 == 0 ? first : second;
+            setItem(inventory, slot, makeItem(selected, paneName, List.of(), false));
         }
     }
 
