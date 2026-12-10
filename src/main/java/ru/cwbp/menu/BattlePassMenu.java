@@ -543,7 +543,10 @@ public final class BattlePassMenu implements Listener {
 
     private int configuredSlot(String path, int fallback, int inventorySize) {
         int value = menu().getInt(path, fallback);
-        return value >= 0 && value < inventorySize ? value : fallback < inventorySize ? fallback : -1;
+        if (value < 0) {
+            return -1;
+        }
+        return value < inventorySize ? value : fallback >= 0 && fallback < inventorySize ? fallback : -1;
     }
 
     private void setConfigured(Inventory inventory, String slotPath, ItemStack item) {
