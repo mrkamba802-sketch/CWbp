@@ -2,6 +2,8 @@ package ru.cwbp;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
@@ -26,6 +28,7 @@ import ru.cwbp.quest.QuestService;
 import ru.cwbp.quest.QuestService.QuestType;
 import ru.cwbp.storage.SQLiteStorage;
 
+import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.HashMap;
@@ -41,6 +44,7 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     private SQLiteStorage storage;
     private QuestService quests;
     private BattlePassMenu menus;
+    private FileConfiguration menuConfig;
     private Runnable expansionCleanup;
     private final Map<UUID, Map<Material, Long>> pendingCraftSnapshots = new HashMap<>();
     private final Set<UUID> scheduledCraftSnapshots = new HashSet<>();
@@ -49,6 +53,8 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        saveResource("menu.yml", false);
+        reloadMenuConfig();
         try {
             storage = new SQLiteStorage(getDataFolder().toPath());
             storage.open();
@@ -299,12 +305,21 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
 
     public void reloadPluginConfig() {
         reloadConfig();
+        reloadMenuConfig();
         quests.reload();
         for (Player player : Bukkit.getOnlinePlayers()) {
             PlayerData data = getData(player);
             quests.ensureQuests(player, data);
             saveData(data);
         }
+    }
+
+    public void reloadMenuConfig() {
+        menuConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "menu.yml"));
+    }
+
+    public FileConfiguration getMenuConfig() {
+        return menuConfig;
     }
 
     public QuestService getQuests() {
