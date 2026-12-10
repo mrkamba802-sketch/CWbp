@@ -21,6 +21,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import ru.cwbp.command.BPCommand;
 import ru.cwbp.data.PlayerData;
 import ru.cwbp.menu.BattlePassMenu;
+import ru.cwbp.placeholder.BattlePassExpansion;
 import ru.cwbp.quest.QuestService;
 import ru.cwbp.quest.QuestService.QuestType;
 import ru.cwbp.storage.SQLiteStorage;
@@ -37,6 +38,7 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     private SQLiteStorage storage;
     private QuestService quests;
     private BattlePassMenu menus;
+    private BattlePassExpansion expansion;
     private int saveCounter;
 
     @Override
@@ -65,9 +67,14 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
             getLogger().severe("Command 'bp' is missing from plugin.yml.");
         }
 
-        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
-            new ru.cwbp.placeholder.BattlePassExpansion(this).register();
-            getLogger().info("PlaceholderAPI expansion registered: %battle_pass%");
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            expansion = new BattlePassExpansion(this);
+            if (expansion.register()) {
+                getLogger().info("PlaceholderAPI expansion registered: %battle_pass%");
+            } else {
+                getLogger().warning("Could not register PlaceholderAPI expansion; identifier may already be in use.");
+                expansion = null;
+            }
         }
 
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -90,6 +97,11 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (expansion != null
+                && getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            expansion.unregister();
+            expansion = null;
+        }
         if (storage != null) {
             saveAll();
             storage.close();
