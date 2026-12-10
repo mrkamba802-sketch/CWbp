@@ -73,7 +73,7 @@ public final class PlayerData {
 
     private final UUID uuid;
     private String name;
-    private long balance;
+    private volatile long balance;
     private long totalEarned;
     private final Set<Integer> freeClaimed = new HashSet<>();
     private final Set<Integer> premiumClaimed = new HashSet<>();
