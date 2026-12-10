@@ -6,7 +6,7 @@
 
     <groupId>ru.cwbp</groupId>
     <artifactId>CW-BattlePass</artifactId>
-    <version>1.0.3</version>
+    <version>1.0.4</version>
     <name>CW-BattlePass</name>
     <description>Battle Pass plugin for Paper 1.21.4+</description>
     <packaging>jar</packaging>
@@ -49,7 +49,7 @@
     </dependencies>
 
     <build>
-        <finalName>CW-BattlePass-1.0.3</finalName>
+        <finalName>CW-BattlePass-1.0.4</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
