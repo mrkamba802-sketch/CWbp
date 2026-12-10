@@ -1,6 +1,7 @@
 package ru.cwbp;
 
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -48,6 +49,7 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     private QuestService quests;
     private BattlePassMenu menus;
     private FileConfiguration menuConfig;
+    private FileConfiguration messagesConfig;
     private Runnable expansionCleanup;
     private final Map<UUID, Map<Material, CraftSnapshot>> pendingCraftSnapshots = new HashMap<>();
     private final Set<UUID> scheduledCraftSnapshots = new HashSet<>();
@@ -60,7 +62,9 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         saveResource("menu.yml", false);
+        saveResource("messages.yml", false);
         reloadMenuConfig();
+        reloadMessages();
         try {
             storage = new SQLiteStorage(getDataFolder().toPath());
             storage.open();
@@ -416,6 +420,7 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     public void reloadPluginConfig() {
         reloadConfig();
         reloadMenuConfig();
+        reloadMessages();
         quests.reload();
         for (Player player : Bukkit.getOnlinePlayers()) {
             PlayerData data = getData(player);
@@ -488,6 +493,43 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
             getLogger().info("Migrated menu.yml to layout version 3.");
         } catch (IOException exception) {
             getLogger().warning("Could not save migrated menu.yml: " + exception.getMessage());
+        }
+    }
+
+    public void reloadMessages() {
+        messagesConfig = YamlConfiguration.loadConfiguration(
+                new File(getDataFolder(), "messages.yml"));
+    }
+
+    public void sendMessage(CommandSender recipient, String path) {
+        sendMessage(recipient, path, Map.of());
+    }
+
+    public void sendMessage(CommandSender recipient, String path, Map<String, String> placeholders) {
+        if (messagesConfig == null) {
+            recipient.sendMessage(color("&cСообщения CW-BattlePass ещё не загружены."));
+            return;
+        }
+
+        String configPath = "messages." + path;
+        java.util.List<String> lines = messagesConfig.getStringList(configPath);
+        if (lines.isEmpty()) {
+            String singleLine = messagesConfig.getString(configPath);
+            if (singleLine == null || singleLine.isBlank()) {
+                getLogger().warning("Missing message in messages.yml: " + configPath);
+                return;
+            }
+            lines = java.util.List.of(singleLine);
+        }
+
+        String prefix = messagesConfig.getString("prefix", "");
+        for (String line : lines) {
+            String rendered = line.replace("{prefix}", prefix);
+            for (Map.Entry<String, String> entry : placeholders.entrySet()) {
+                rendered = rendered.replace("{" + entry.getKey() + "}",
+                        entry.getValue() == null ? "" : entry.getValue());
+            }
+            recipient.sendMessage(color(rendered));
         }
     }
 
