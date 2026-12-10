@@ -150,9 +150,42 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
         if (!(event.getWhoClicked() instanceof Player player) || event.getRecipe() == null) {
             return;
         }
-        ItemStack result = event.getRecipe().getResult();
-        quests.progress(player, QuestType.CRAFT_ITEM, result.getType().name(),
-                Math.max(1, result.getAmount()));
+
+        // A recipe result describes one operation (e.g. 4 torches), not
+        // the complete output of a shift-click batch. Measure the actual
+        // amount added to the player's inventory and cursor next tick.
+        Material craftedMaterial = event.getRecipe().getResult().getType();
+        if (craftedMaterial.isAir()) {
+            return;
+        }
+        long before = countPlayerItems(player, craftedMaterial);
+
+        Bukkit.getScheduler().runTask(this, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            long after = countPlayerItems(player, craftedMaterial);
+            long craftedAmount = Math.max(0L, after - before);
+            if (craftedAmount > 0L) {
+                quests.progress(player, QuestType.CRAFT_ITEM, craftedMaterial.name(),
+                        (int) Math.min(Integer.MAX_VALUE, craftedAmount));
+            }
+        });
+    }
+
+    private long countPlayerItems(Player player, Material material) {
+        long total = 0L;
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item != null && item.getType() == material) {
+                total += item.getAmount();
+            }
+        }
+
+        ItemStack cursor = player.getItemOnCursor();
+        if (cursor != null && cursor.getType() == material) {
+            total += cursor.getAmount();
+        }
+        return total;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
