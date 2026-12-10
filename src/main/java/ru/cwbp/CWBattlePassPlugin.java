@@ -7,6 +7,7 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -122,7 +123,7 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
         ItemStack tool = event.getPlayer().getInventory().getItemInMainHand();
         if (tool.containsEnchantment(Enchantment.SILK_TOUCH)) {
@@ -132,7 +133,7 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
         quests.progress(event.getPlayer(), QuestType.MINE_BLOCK, material.name(), 1);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onCraft(CraftItemEvent event) {
         if (!(event.getWhoClicked() instanceof Player player) || event.getRecipe() == null) {
             return;
@@ -142,7 +143,7 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
                 Math.max(1, result.getAmount()));
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFish(PlayerFishEvent event) {
         if (event.getState() != PlayerFishEvent.State.CAUGHT_FISH
                 || !(event.getCaught() instanceof Item caught)) {
