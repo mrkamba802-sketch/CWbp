@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public final class BPCommand implements CommandExecutor, TabCompleter {
-    private static final String ADMIN_PERMISSION = "anarchybp.admin";
+    private static final String ADMIN_PERMISSION = "cwbp.admin";
     private final CWBattlePassPlugin plugin;
 
     public BPCommand(CWBattlePassPlugin plugin) {
