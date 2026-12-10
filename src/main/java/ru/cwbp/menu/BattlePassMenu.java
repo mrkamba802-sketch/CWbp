@@ -226,12 +226,12 @@ public final class BattlePassMenu implements Listener {
         }
 
         int freeOffset = indexOf(holder.freeSlots, slot);
-        if (freeOffset >= 0) {
+        if (freeOffset >= 0 && freeOffset < holder.pageCapacity) {
             claimReward(player, holder.page * holder.pageCapacity + freeOffset, false, holder.page);
             return;
         }
         int premiumOffset = indexOf(holder.premiumSlots, slot);
-        if (premiumOffset >= 0) {
+        if (premiumOffset >= 0 && premiumOffset < holder.pageCapacity) {
             claimReward(player, holder.page * holder.pageCapacity + premiumOffset, true, holder.page);
         }
     }
