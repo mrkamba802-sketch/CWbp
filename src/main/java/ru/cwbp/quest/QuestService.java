@@ -75,8 +75,8 @@ public final class QuestService {
                         string(raw, "description", ""),
                         type,
                         string(raw, "target", "ANY").toUpperCase(Locale.ROOT),
-                        Math.max(1, integer(raw, "amount", 1)),
-                        Math.max(0, integer(raw, "reward", 1)),
+                        Math.max(1, Math.min(1_000_000, integer(raw, "amount", 1))),
+                        Math.max(0, Math.min(1_000_000, integer(raw, "reward", 1))),
                         icon
                 );
                 if (definitions.putIfAbsent(id, definition) != null) {
