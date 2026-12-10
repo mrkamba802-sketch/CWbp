@@ -8,6 +8,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -17,6 +18,7 @@ import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -29,6 +31,7 @@ import ru.cwbp.quest.QuestService.QuestType;
 import ru.cwbp.storage.SQLiteStorage;
 
 import java.io.File;
+import java.lang.reflect.Method;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.HashMap;
@@ -46,8 +49,11 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     private BattlePassMenu menus;
     private FileConfiguration menuConfig;
     private Runnable expansionCleanup;
+    private final Map<UUID, Map<Material, CraftSnapshot>> pendingCraftSnapshots = new HashMap<>();
+    private final Set<UUID> scheduledCraftSnapshots = new HashSet<>();
     private final Map<UUID, Map<Material, Long>> pendingCraftAmounts = new HashMap<>();
     private final Set<UUID> scheduledCraftProgress = new HashSet<>();
+    private boolean paperCraftedEventAvailable;
     private int saveCounter;
 
     @Override
@@ -68,6 +74,7 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
         menus = new BattlePassMenu(this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(menus, this);
+        registerPaperCraftedItemEvent();
 
         BPCommand commandHandler = new BPCommand(this);
         PluginCommand command = getCommand("bp");
@@ -156,29 +163,146 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
         quests.progress(event.getPlayer(), QuestType.MINE_BLOCK, material.name(), 1);
     }
 
+    private void registerPaperCraftedItemEvent() {
+        try {
+            Class<?> rawEventClass = Class.forName(
+                    "io.papermc.paper.event.inventory.ItemCraftedEvent", false, getClass().getClassLoader());
+            if (!Event.class.isAssignableFrom(rawEventClass)) {
+                return;
+            }
+
+            Class<? extends Event> eventClass = rawEventClass.asSubclass(Event.class);
+            Method getPlayer = rawEventClass.getMethod("getPlayer");
+            Method getCraftedItem = rawEventClass.getMethod("getCraftedItem");
+
+            getServer().getPluginManager().registerEvent(eventClass, this, EventPriority.MONITOR,
+                    (listener, event) -> {
+                        try {
+                            Object playerValue = getPlayer.invoke(event);
+                            Object itemValue = getCraftedItem.invoke(event);
+                            if (playerValue instanceof Player player && itemValue instanceof ItemStack item
+                                    && !item.getType().isAir() && item.getAmount() > 0) {
+                                queueCraftProgress(player, item.getType(), item.getAmount());
+                            }
+                        } catch (ReflectiveOperationException exception) {
+                            getLogger().warning("Could not read Paper ItemCraftedEvent: "
+                                    + exception.getMessage());
+                        }
+                    }, this, true);
+
+            paperCraftedEventAvailable = true;
+            getLogger().info("Using Paper ItemCraftedEvent for accurate crafting quest progress.");
+        } catch (ClassNotFoundException exception) {
+            paperCraftedEventAvailable = false;
+            getLogger().info("Using legacy crafting-matrix tracking for crafting quest progress.");
+        } catch (ReflectiveOperationException | IllegalArgumentException exception) {
+            paperCraftedEventAvailable = false;
+            getLogger().warning("Could not register Paper ItemCraftedEvent; using legacy crafting tracking: "
+                    + exception.getMessage());
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onCraft(CraftItemEvent event) {
-        if (!(event.getWhoClicked() instanceof Player player) || event.getRecipe() == null) {
+        if (paperCraftedEventAvailable
+                || !(event.getWhoClicked() instanceof Player player)
+                || event.getRecipe() == null) {
             return;
         }
 
-        // Count successful crafting events, not inventory deltas. Shift-click can
-        // fire one event per craft operation; this also works when the output
-        // cannot be inserted into a full inventory and is dropped by the server.
-        ItemStack recipeResult = event.getRecipe().getResult();
-        Material craftedMaterial = recipeResult.getType();
-        if (craftedMaterial.isAir() || recipeResult.getAmount() <= 0) {
+        // Older Paper versions do not expose ItemCraftedEvent. Compare the
+        // crafting matrix before/after the click so shift-click batches are
+        // counted even when the result never enters the player's inventory.
+        ItemStack result = event.getCurrentItem();
+        if (result == null || result.getType().isAir() || result.getAmount() <= 0) {
+            result = event.getRecipe().getResult();
+        }
+        if (result == null || result.getType().isAir() || result.getAmount() <= 0) {
+            return;
+        }
+
+        CraftingInventory craftingInventory = event.getInventory();
+        UUID playerId = player.getUniqueId();
+        Map<Material, CraftSnapshot> snapshots = pendingCraftSnapshots.computeIfAbsent(
+                playerId, ignored -> new HashMap<>());
+        snapshots.putIfAbsent(result.getType(), new CraftSnapshot(
+                craftingInventory, copyMatrix(craftingInventory.getMatrix()),
+                result.getAmount(), event.isShiftClick()));
+
+        if (scheduledCraftSnapshots.add(playerId)) {
+            Bukkit.getScheduler().runTask(this, () -> {
+                scheduledCraftSnapshots.remove(playerId);
+                Map<Material, CraftSnapshot> before = pendingCraftSnapshots.remove(playerId);
+                if (before == null || !player.isOnline()) {
+                    return;
+                }
+
+                for (Map.Entry<Material, CraftSnapshot> entry : before.entrySet()) {
+                    int craftOperations = countCraftOperations(entry.getValue());
+                    if (craftOperations <= 0) {
+                        continue;
+                    }
+                    long craftedAmount = (long) craftOperations * entry.getValue().resultAmount();
+                    queueCraftProgress(player, entry.getKey(), craftedAmount);
+                }
+            });
+        }
+    }
+
+    private ItemStack[] copyMatrix(ItemStack[] matrix) {
+        ItemStack[] copy = new ItemStack[matrix.length];
+        for (int index = 0; index < matrix.length; index++) {
+            copy[index] = matrix[index] == null ? null : matrix[index].clone();
+        }
+        return copy;
+    }
+
+    private int countCraftOperations(CraftSnapshot snapshot) {
+        ItemStack[] before = snapshot.beforeMatrix();
+        ItemStack[] after = snapshot.inventory().getMatrix();
+        int operations = Integer.MAX_VALUE;
+        boolean foundIngredient = false;
+
+        for (int index = 0; index < before.length; index++) {
+            ItemStack ingredient = before[index];
+            if (ingredient == null || ingredient.getType().isAir()) {
+                continue;
+            }
+
+            foundIngredient = true;
+            ItemStack remainder = index < after.length ? after[index] : null;
+            int consumed;
+            if (remainder == null || remainder.getType().isAir()
+                    || remainder.getType() != ingredient.getType()) {
+                // Includes crafting ingredients replaced by container remainders.
+                consumed = ingredient.getAmount();
+            } else {
+                consumed = Math.max(0, ingredient.getAmount() - remainder.getAmount());
+            }
+
+            if (consumed <= 0) {
+                return 0;
+            }
+            operations = Math.min(operations, consumed);
+        }
+
+        if (!foundIngredient || operations == Integer.MAX_VALUE) {
+            return 0;
+        }
+        return snapshot.shiftClick() ? operations : Math.min(1, operations);
+    }
+
+    private void queueCraftProgress(Player player, Material material, long amount) {
+        if (amount <= 0L || material.isAir()) {
             return;
         }
 
         UUID playerId = player.getUniqueId();
         Map<Material, Long> totals = pendingCraftAmounts.computeIfAbsent(
                 playerId, ignored -> new HashMap<>());
-        long amount = recipeResult.getAmount();
-        totals.merge(craftedMaterial, amount,
+        totals.merge(material, amount,
                 (current, added) -> Long.MAX_VALUE - current < added ? Long.MAX_VALUE : current + added);
 
-        // Merge all recipe operations from one shift-click into one quest update.
         if (scheduledCraftProgress.add(playerId)) {
             Bukkit.getScheduler().runTask(this, () -> {
                 scheduledCraftProgress.remove(playerId);
@@ -193,6 +317,10 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
                 }
             });
         }
+    }
+
+    private record CraftSnapshot(CraftingInventory inventory, ItemStack[] beforeMatrix,
+                                 int resultAmount, boolean shiftClick) {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
