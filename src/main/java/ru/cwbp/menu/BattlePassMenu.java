@@ -108,8 +108,13 @@ public final class BattlePassMenu implements Listener {
 
             Map<?, ?> level = levels.get(index);
             int levelNumber = number(level, "level", index + 1);
-            long requiredXp = number(level, "xp", 0);
-            boolean unlocked = data.getTotalEarned() >= requiredXp;
+            // The first tier is explicitly gated by the current Battle XP balance.
+            // Keep the reward icons visible, but show a barrier in the center level row
+            // until the player has at least 3 Battle XP.
+            long requiredXp = index == 0 ? 3L : number(level, "xp", 0);
+            boolean unlocked = index == 0
+                    ? data.getBalance() >= 3L
+                    : data.getTotalEarned() >= requiredXp;
 
             Map<?, ?> freeReward = map(level.get("free"));
             Map<?, ?> premiumReward = map(level.get("premium"));
@@ -396,8 +401,8 @@ public final class BattlePassMenu implements Listener {
                 "amount", Integer.toString(number(reward, "amount", 1)),
                 "reward_name", string(reward, "name", "&fНаграда уровня " + level),
                 "status", claimed ? "Уже получено"
-                        : !unlocked ? "Уровень закрыт"
                         : firstReward && balance < 3L ? "Нужно 3 Боевого опыта"
+                        : !unlocked ? "Уровень закрыт"
                         : "Нажмите, чтобы забрать"
         );
 
