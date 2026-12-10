@@ -3,7 +3,7 @@
 # Слоты считаются с нуля (0-53). После правок выполните /bp reload.
 
 menu:
-  config-version: 3
+  config-version: 4
 
   main:
     title: "&8✦ &bБоевой пропуск"
