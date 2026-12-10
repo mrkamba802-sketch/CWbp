@@ -38,7 +38,7 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     private SQLiteStorage storage;
     private QuestService quests;
     private BattlePassMenu menus;
-    private BattlePassExpansion expansion;
+    private Runnable expansionCleanup;
     private int saveCounter;
 
     @Override
@@ -68,12 +68,12 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
         }
 
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
-            expansion = new BattlePassExpansion(this);
+            BattlePassExpansion expansion = new BattlePassExpansion(this);
             if (expansion.register()) {
+                expansionCleanup = expansion::unregister;
                 getLogger().info("PlaceholderAPI expansion registered: %battle_pass%");
             } else {
                 getLogger().warning("Could not register PlaceholderAPI expansion; identifier may already be in use.");
-                expansion = null;
             }
         }
 
@@ -97,10 +97,10 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
-        if (expansion != null
+        if (expansionCleanup != null
                 && getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
-            expansion.unregister();
-            expansion = null;
+            expansionCleanup.run();
+            expansionCleanup = null;
         }
         if (storage != null) {
             saveAll();
