@@ -104,15 +104,6 @@ menu:
         - "&fСредние: &e{medium_timer}"
         - "&fПремиум: &e{premium_timer}"
       glow: true
-      name: "&bОБЫЧНЫЕ ЗАДАНИЯ"
-      lore: ["&7Обновление каждые {standard_reset}"]
-      glow: false
-      name: "&aСРЕДНИЕ ЗАДАНИЯ"
-      lore: ["&7Обновление каждые {medium_reset}"]
-      glow: false
-      name: "&dПРЕМИУМ ЗАДАНИЯ"
-      lore: ["&7Доступ по праву cwbp.premium"]
-      glow: false
     back:
       material: ARROW
       name: "&e← Вернуться к пропуску"
