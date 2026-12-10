@@ -154,7 +154,7 @@ public final class BPCommand implements CommandExecutor, TabCompleter {
             return;
         }
         plugin.wipeSeason();
-        Bukkit.broadcast(CWBattlePassPlugin.color("&cБоевой Пропуск полностью сброшен для нового сезона."));
+        Bukkit.broadcastMessage(CWBattlePassPlugin.color("&cБоевой Пропуск полностью сброшен для нового сезона."));
         sender.sendMessage(CWBattlePassPlugin.color("&aДанные всех игроков очищены."));
     }
 
