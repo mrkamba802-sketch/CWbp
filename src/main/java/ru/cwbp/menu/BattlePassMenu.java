@@ -401,8 +401,7 @@ public final class BattlePassMenu implements Listener {
                 "amount", Integer.toString(number(reward, "amount", 1)),
                 "reward_name", string(reward, "name", "&fНаграда уровня " + level),
                 "status", claimed ? "Уже получено"
-                        : firstReward && balance < 3L ? "Нужно 3 Боевого опыта"
-                        : !unlocked ? "Уровень закрыт"
+                        : !unlocked || (firstReward && balance < 3L) ? "Уровень закрыт"
                         : "Нажмите, чтобы забрать"
         );
 
