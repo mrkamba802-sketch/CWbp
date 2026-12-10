@@ -540,8 +540,20 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     }
 
     public void reloadMessages() {
-        messagesConfig = YamlConfiguration.loadConfiguration(
-                new File(getDataFolder(), "messages.yml"));
+        File file = new File(getDataFolder(), "messages.yml");
+        messagesConfig = YamlConfiguration.loadConfiguration(file);
+        if (!messagesConfig.contains("messages.reward.first-requires-xp")) {
+            messagesConfig.set("messages.reward.first-requires-xp", java.util.List.of(
+                    "{prefix}&cДля первой обычной и премиум-награды нужно минимум &e{required} Боевого опыта&c. "
+                            + "Твой баланс: &f{balance}&c."
+            ));
+            try {
+                messagesConfig.save(file);
+            } catch (IOException exception) {
+                getLogger().warning("Could not add first-reward message to messages.yml: "
+                        + exception.getMessage());
+            }
+        }
     }
 
     public void sendMessage(CommandSender recipient, String path) {

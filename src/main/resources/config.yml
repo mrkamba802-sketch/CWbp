@@ -186,9 +186,15 @@ quests:
   reset-hours:
     standard: 4
     medium: 24
+    premium: 168
 
-  # DAILY — каждые 24 часа; SEASON — один раз за длительность сезона из season.duration-days.
-  premium-reset: DAILY
+  # Боевой опыт за выполненные задания, в порядке отображения в строке меню.
+  rewards:
+    standard: [1, 2, 2, 1]
+    medium: [3, 2, 3]
+    premium: [3, 4, 4, 3]
+
+  # Премиум-задания обновляются раз в 168 часов (7 дней).
 
   pools:
     standard:

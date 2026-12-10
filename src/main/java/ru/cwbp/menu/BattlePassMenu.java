@@ -2,18 +2,23 @@ package ru.cwbp.menu;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import ru.cwbp.CWBattlePassPlugin;
 import ru.cwbp.data.PlayerData;
 import ru.cwbp.data.PlayerData.QuestCategory;
@@ -38,9 +43,35 @@ public final class BattlePassMenu implements Listener {
     private static final int[] DEFAULT_QUEST_PREMIUM_SLOTS = {29, 30, 32, 33};
 
     private final CWBattlePassPlugin plugin;
+    private final NamespacedKey menuItemKey;
 
     public BattlePassMenu(CWBattlePassPlugin plugin) {
         this.plugin = plugin;
+        this.menuItemKey = new NamespacedKey(plugin, "menu_item");
+        Bukkit.getScheduler().runTaskTimer(plugin,
+                () -> Bukkit.getOnlinePlayers().forEach(this::purgeMenuItems), 1L, 1L);
+    }
+
+    /**
+     * Remove any tagged GUI item that has escaped into a player's inventory or cursor.
+     * The one-tick sweep is a final guard against client-side inventory exploits.
+     */
+    public void purgeMenuItems(Player player) {
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int slot = 0; slot < contents.length; slot++) {
+            if (isMenuItem(contents[slot])) {
+                player.getInventory().setItem(slot, null);
+            }
+        }
+        if (isMenuItem(player.getItemOnCursor())) {
+            player.setItemOnCursor(null);
+        }
+    }
+
+    private boolean isMenuItem(ItemStack item) {
+        return item != null && !item.getType().isAir() && item.hasItemMeta()
+                && item.getItemMeta().getPersistentDataContainer()
+                .has(menuItemKey, PersistentDataType.BYTE);
     }
 
     public void openMain(Player player, int requestedPage) {
@@ -84,12 +115,12 @@ public final class BattlePassMenu implements Listener {
             Map<?, ?> premiumReward = map(level.get("premium"));
             setItem(inventory, slotAt(freeSlots, offset),
                     rewardTrackItem(player, freeReward, levelNumber, requiredXp, unlocked, false,
-                            data.getClaimed(false).contains(levelNumber)));
+                            data.getClaimed(false).contains(levelNumber), index == 0, data.getBalance()));
             setItem(inventory, slotAt(levelSlots, offset),
                     levelItem(levelNumber, requiredXp, unlocked));
             setItem(inventory, slotAt(premiumSlots, offset),
                     rewardTrackItem(player, premiumReward, levelNumber, requiredXp, unlocked, true,
-                            data.getClaimed(true).contains(levelNumber)));
+                            data.getClaimed(true).contains(levelNumber), index == 0, data.getBalance()));
         }
 
         setConfigured(inventory, "main.slots.header",
@@ -176,8 +207,11 @@ public final class BattlePassMenu implements Listener {
             return;
         }
         event.setCancelled(true);
-        if (!(event.getWhoClicked() instanceof Player player)
-                || event.getClickedInventory() != event.getView().getTopInventory()) {
+        if (!(event.getWhoClicked() instanceof Player player)) {
+            return;
+        }
+        purgeMenuItems(player);
+        if (event.getClickedInventory() != event.getView().getTopInventory()) {
             return;
         }
 
@@ -221,6 +255,35 @@ public final class BattlePassMenu implements Listener {
     public void onInventoryDrag(InventoryDragEvent event) {
         if (event.getView().getTopInventory().getHolder() instanceof MenuHolder) {
             event.setCancelled(true);
+            if (event.getWhoClicked() instanceof Player player) {
+                purgeMenuItems(player);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onInventoryClose(InventoryCloseEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof MenuHolder
+                && event.getPlayer() instanceof Player player) {
+            purgeMenuItems(player);
+        }
+    }
+
+    @EventHandler
+    public void onMenuItemPickup(EntityPickupItemEvent event) {
+        if (event.getEntity() instanceof Player player
+                && isMenuItem(event.getItem().getItemStack())) {
+            event.setCancelled(true);
+            event.getItem().remove();
+            purgeMenuItems(player);
+        }
+    }
+
+    @EventHandler
+    public void onMenuItemDrop(PlayerDropItemEvent event) {
+        if (isMenuItem(event.getItemDrop().getItemStack())) {
+            event.setCancelled(true);
+            purgeMenuItems(event.getPlayer());
         }
     }
 
@@ -250,6 +313,13 @@ public final class BattlePassMenu implements Listener {
         if (data.getClaimed(premium).contains(levelNumber)) {
             plugin.sendMessage(player, "reward.already-claimed", Map.of(
                     "level", Integer.toString(levelNumber)
+            ));
+            return;
+        }
+        if (index == 0 && data.getBalance() < 3L) {
+            plugin.sendMessage(player, "reward.first-requires-xp", Map.of(
+                    "balance", Long.toString(data.getBalance()),
+                    "required", "3"
             ));
             return;
         }
@@ -317,14 +387,17 @@ public final class BattlePassMenu implements Listener {
     }
 
     private ItemStack rewardTrackItem(Player player, Map<?, ?> reward, int level, long requiredXp,
-                                      boolean unlocked, boolean premium, boolean claimed) {
+                                      boolean unlocked, boolean premium, boolean claimed,
+                                      boolean firstReward, long balance) {
         Map<String, String> placeholders = Map.of(
                 "level", Integer.toString(level),
                 "xp", Long.toString(requiredXp),
                 "track", premium ? "Премиум-награда" : "Бесплатная награда",
                 "amount", Integer.toString(number(reward, "amount", 1)),
                 "reward_name", string(reward, "name", "&fНаграда уровня " + level),
-                "status", claimed ? "Уже получено" : !unlocked ? "Уровень закрыт" : "Нажмите, чтобы забрать"
+                "status", claimed ? "Уже получено" : !unlocked ? "Уровень закрыт" : "Нажмите, чтобы забрать",
+                "balance", Long.toString(balance),
+                "required_xp", "3"
         );
 
         boolean locked = premium && !hasPremiumRewardAccess(player);
@@ -332,6 +405,13 @@ public final class BattlePassMenu implements Listener {
             return configuredItem("items.locked-reward", Material.BARRIER,
                     "&c🔒 Премиум-награда уровня {level}",
                     List.of("&c🔒 Требуется право cwbp.premium"),
+                    false, placeholders);
+        }
+        if (firstReward && balance < 3L) {
+            return configuredItem("items.xp-locked-reward", Material.BARRIER,
+                    "&c🔒 Недостаточно Боевого опыта",
+                    List.of("&7Для первой награды нужно: &e{required_xp}",
+                            "&7Твой баланс: &f{balance}"),
                     false, placeholders);
         }
 
@@ -359,7 +439,7 @@ public final class BattlePassMenu implements Listener {
     }
 
     private ItemStack levelItem(int level, long requiredXp, boolean unlocked) {
-        return configuredItem("items.level", unlocked ? Material.EXPERIENCE_BOTTLE : Material.GRAY_DYE,
+        return configuredItem("items.level", unlocked ? Material.EXPERIENCE_BOTTLE : Material.BARRIER,
                 (unlocked ? "&a" : "&7") + "Уровень {level}",
                 List.of("&7Необходимо: &b{xp} Боевого опыта",
                         unlocked ? "&aУровень открыт" : "&cУровень закрыт"),
@@ -402,7 +482,7 @@ public final class BattlePassMenu implements Listener {
                     "name", definition.name(),
                     "description", definition.description(),
                     "category", category.displayName(),
-                    "reward", Integer.toString(definition.reward()),
+                    "reward", Integer.toString(plugin.getQuests().getQuestReward(category, index)),
                     "progress", Integer.toString(current),
                     "goal", Integer.toString(goal),
                     "percent", Integer.toString(percent),
@@ -527,6 +607,7 @@ public final class BattlePassMenu implements Listener {
             meta.setDisplayName(CWBattlePassPlugin.color(name));
             meta.setLore(lore.stream().map(CWBattlePassPlugin::color).toList());
             meta.addItemFlags(ItemFlag.values());
+            meta.getPersistentDataContainer().set(menuItemKey, PersistentDataType.BYTE, (byte) 1);
             if (glow) {
                 meta.addEnchant(Enchantment.UNBREAKING, 1, true);
             }

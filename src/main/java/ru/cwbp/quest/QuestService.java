@@ -122,7 +122,9 @@ public final class QuestService {
             if (category == QuestCategory.PREMIUM && !player.hasPermission("cwbp.premium")) {
                 continue;
             }
-            for (QuestProgress progress : data.getQuests(category)) {
+            List<QuestProgress> active = data.getQuests(category);
+            for (int index = 0; index < active.size(); index++) {
+                QuestProgress progress = active.get(index);
                 if (progress.isCompleted()) {
                     continue;
                 }
@@ -138,14 +140,28 @@ public final class QuestService {
                 data.markDirty();
                 if (newProgress >= definition.amount()) {
                     progress.setCompleted(true);
-                    plugin.addBattleXp(data, definition.reward());
+                    int reward = getQuestReward(category, index);
+                    plugin.addBattleXp(data, reward);
                     player.sendMessage(CWBattlePassPlugin.color("&a✔ Задание выполнено: &f"
-                            + definition.name() + " &7(+" + definition.reward() + " Боевого опыта)"));
+                            + definition.name() + " &7(+" + reward + " Боевого опыта)"));
                     player.playSound(player.getLocation(),
                             org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.25f);
                 }
             }
         }
+    }
+
+    public int getQuestReward(QuestCategory category, int index) {
+        int[] defaults = switch (category) {
+            case STANDARD -> new int[]{1, 2, 2, 1};
+            case MEDIUM -> new int[]{3, 2, 3};
+            case PREMIUM -> new int[]{3, 4, 4, 3};
+        };
+        List<Integer> configured = plugin.getConfig().getIntegerList("quests.rewards." + category.key());
+        int reward = index >= 0 && index < configured.size()
+                ? configured.get(index)
+                : index >= 0 && index < defaults.length ? defaults[index] : 0;
+        return Math.max(0, Math.min(1_000_000, reward));
     }
 
     public QuestDefinition getDefinition(String id) {
@@ -186,13 +202,8 @@ public final class QuestService {
         return switch (category) {
             case STANDARD -> Math.min(8760L, Math.max(1L, config.getLong("quests.reset-hours.standard", 4L))) * 3600L;
             case MEDIUM -> Math.min(8760L, Math.max(1L, config.getLong("quests.reset-hours.medium", 24L))) * 3600L;
-            case PREMIUM -> {
-                String mode = config.getString("quests.premium-reset", "DAILY");
-                if ("SEASON".equalsIgnoreCase(mode)) {
-                    yield Math.min(3650L, Math.max(1L, config.getLong("season.duration-days", 30L))) * 86400L;
-                }
-                yield 86400L;
-            }
+            case PREMIUM -> Math.min(8760L,
+                    Math.max(1L, config.getLong("quests.reset-hours.premium", 168L))) * 3600L;
         };
     }
 
