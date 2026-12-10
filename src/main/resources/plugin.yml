@@ -3,7 +3,7 @@ version: 1.0.0
 main: ru.cwbp.CWBattlePassPlugin
 api-version: '1.21'
 description: Боевой пропуск с двумя ветками наград, заданиями и валютой
-author: CW-BattlePass
+author: ClacyWorld
 softdepend:
   - PlaceholderAPI
 
