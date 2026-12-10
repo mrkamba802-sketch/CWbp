@@ -297,7 +297,50 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     }
 
     public void reloadMenuConfig() {
-        menuConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "menu.yml"));
+        File file = new File(getDataFolder(), "menu.yml");
+        menuConfig = YamlConfiguration.loadConfiguration(file);
+        migrateMenuConfig(file);
+    }
+
+    private void migrateMenuConfig(File file) {
+        if (menuConfig.getInt("menu.config-version", 0) >= 2) {
+            return;
+        }
+
+        // Migrate unchanged 1.0.3 defaults while preserving custom slot/layout values.
+        if (menuConfig.getInt("menu.main.size", 54) == 54) {
+            menuConfig.set("menu.main.size", 45);
+        }
+        if (menuConfig.getBoolean("menu.main.border.enabled", true)) {
+            menuConfig.set("menu.main.border.enabled", false);
+        }
+        if (menuConfig.getInt("menu.main.slots.header", 4) == 4) {
+            menuConfig.set("menu.main.slots.header", -1);
+        }
+        if (menuConfig.getInt("menu.main.slots.balance", 49) == 49) {
+            menuConfig.set("menu.main.slots.balance", -1);
+        }
+        if (menuConfig.getInt("menu.main.slots.previous", 45) == 45) {
+            menuConfig.set("menu.main.slots.previous", 36);
+        }
+        if (menuConfig.getInt("menu.main.slots.quests", 51) == 51) {
+            menuConfig.set("menu.main.slots.quests", 40);
+        }
+        if (menuConfig.getInt("menu.main.slots.next", 53) == 53) {
+            menuConfig.set("menu.main.slots.next", 44);
+        }
+        if ("&8✦ &bБоевой пропуск &8| &fСтраница {page}".equals(
+                menuConfig.getString("menu.main.title"))) {
+            menuConfig.set("menu.main.title", "&8✦ &bБоевой пропуск");
+        }
+        menuConfig.set("menu.config-version", 2);
+
+        try {
+            menuConfig.save(file);
+            getLogger().info("Migrated menu.yml to layout version 2.");
+        } catch (IOException exception) {
+            getLogger().warning("Could not save migrated menu.yml: " + exception.getMessage());
+        }
     }
 
     public FileConfiguration getMenuConfig() {
