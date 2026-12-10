@@ -2,6 +2,8 @@
 
 **Author:** ClacyWorld
 
+**Version:** 1.0.1
+
 Боевой пропуск для Paper: две ветки наград, задания трёх категорий, SQLite-экономика «Боевой опыт» и PlaceholderAPI.
 
 ## Сборка
@@ -12,7 +14,7 @@
 mvn -B clean package
 ```
 
-JAR появится в `target/CW-BattlePass-1.0.0.jar`. GitHub Actions также собирает его при каждом push в `main` и публикует как артефакт workflow **Build CW-BattlePass**.
+JAR появится в `target/CW-BattlePass-1.0.1.jar`. GitHub Actions также собирает его при каждом push в `main` и публикует как артефакт workflow **Build CW-BattlePass**.
 
 ## Установка
 
@@ -47,6 +49,11 @@ JAR появится в `target/CW-BattlePass-1.0.0.jar`. GitHub Actions так�
 
 Данные сохраняются в `plugins/CW-BattlePass/database.db` (SQLite).
 
+
+## Dependency versions
+
+- PlaceholderAPI compile API: 2.12.3. Upstream currently lists support through Paper 26.2; runtime compatibility with Paper 26.4 is not formally certified by that project.
+- SQLite JDBC: 3.55.0.0, bundling SQLite 3.55.0. This includes fixes for SQLite CVEs fixed in 3.54.0.
 
 ## Security notes
 
