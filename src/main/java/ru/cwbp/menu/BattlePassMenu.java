@@ -69,11 +69,11 @@ public final class BattlePassMenu implements Listener {
             Map<?, ?> freeReward = map(level.get("free"));
             Map<?, ?> premiumReward = map(level.get("premium"));
             inventory.setItem(10 + offset,
-                    rewardTrackItem(freeReward, levelNumber, requiredXp, unlocked, false,
+                    rewardTrackItem(player, freeReward, levelNumber, requiredXp, unlocked, false,
                             data.getClaimed(false).contains(levelNumber)));
             inventory.setItem(19 + offset, levelItem(levelNumber, requiredXp, unlocked));
             inventory.setItem(28 + offset,
-                    rewardTrackItem(premiumReward, levelNumber, requiredXp, unlocked, true,
+                    rewardTrackItem(player, premiumReward, levelNumber, requiredXp, unlocked, true,
                             data.getClaimed(true).contains(levelNumber)));
         }
 
@@ -227,25 +227,28 @@ public final class BattlePassMenu implements Listener {
         overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
     }
 
-    private ItemStack rewardTrackItem(Map<?, ?> reward, int level, long requiredXp,
+    private ItemStack rewardTrackItem(Player player, Map<?, ?> reward, int level, long requiredXp,
                                       boolean unlocked, boolean premium, boolean claimed) {
+        boolean locked = premium && !hasPremiumRewardAccess(player);
         Material material = Material.matchMaterial(string(reward, "material", "CHEST"));
         if (material == null) {
             material = Material.CHEST;
         }
-        String title = string(reward, "name", "&fНаграда уровня " + level);
+        if (locked) {
+            material = Material.BARRIER;
+        }
+        String title = locked ? "&c🔒 Премиум-награда уровня " + level
+                : string(reward, "name", "&fНаграда уровня " + level);
         List<String> lore = new ArrayList<>();
         lore.add(premium ? "&dПремиум-награда" : "&aБесплатная награда");
         lore.add("&7Требуется опыта: &b" + requiredXp);
         lore.add("");
         if (claimed) {
             lore.add("&a✔ Уже получено");
+        } else if (locked) {
+            lore.add("&c🔒 Требуется право anarchybp.premium");
         } else if (!unlocked) {
             lore.add("&c✖ Уровень ещё закрыт");
-        } else if (premium && !plugin.getServer().getOnlinePlayers().stream()
-                .findAny().map(ignored -> false).orElse(false)) {
-            // Access is checked on click; the item's lore is updated in the player-specific builder below.
-            lore.add("&eНажмите, чтобы забрать");
         } else {
             lore.add("&eНажмите, чтобы забрать");
         }
