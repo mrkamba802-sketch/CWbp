@@ -28,8 +28,11 @@ import ru.cwbp.storage.SQLiteStorage;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -39,6 +42,8 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     private QuestService quests;
     private BattlePassMenu menus;
     private Runnable expansionCleanup;
+    private final Map<UUID, Map<Material, Long>> pendingCraftSnapshots = new HashMap<>();
+    private final Set<UUID> scheduledCraftSnapshots = new HashSet<>();
     private int saveCounter;
 
     @Override
@@ -151,26 +156,40 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
             return;
         }
 
-        // A recipe result describes one operation (e.g. 4 torches), not
-        // the complete output of a shift-click batch. Measure the actual
-        // amount added to the player's inventory and cursor next tick.
+        // Recipe#getResult() is only the output of one recipe operation.
+        // Shift-click can create many operations at once, so snapshot the
+        // player's inventory/cursor before the click and compare next tick.
         Material craftedMaterial = event.getRecipe().getResult().getType();
         if (craftedMaterial.isAir()) {
             return;
         }
-        long before = countPlayerItems(player, craftedMaterial);
 
-        Bukkit.getScheduler().runTask(this, () -> {
-            if (!player.isOnline()) {
-                return;
-            }
-            long after = countPlayerItems(player, craftedMaterial);
-            long craftedAmount = Math.max(0L, after - before);
-            if (craftedAmount > 0L) {
-                quests.progress(player, QuestType.CRAFT_ITEM, craftedMaterial.name(),
-                        (int) Math.min(Integer.MAX_VALUE, craftedAmount));
-            }
-        });
+        UUID playerId = player.getUniqueId();
+        Map<Material, Long> snapshots = pendingCraftSnapshots.computeIfAbsent(
+                playerId, ignored -> new HashMap<>());
+        snapshots.putIfAbsent(craftedMaterial, countPlayerItems(player, craftedMaterial));
+
+        // Multiple CraftItemEvents can be fired for one shift-click batch.
+        // Coalesce them into one before/after comparison per player per tick.
+        if (scheduledCraftSnapshots.add(playerId)) {
+            Bukkit.getScheduler().runTask(this, () -> {
+                scheduledCraftSnapshots.remove(playerId);
+                Map<Material, Long> beforeCounts = pendingCraftSnapshots.remove(playerId);
+                if (beforeCounts == null || !player.isOnline()) {
+                    return;
+                }
+
+                for (Map.Entry<Material, Long> entry : beforeCounts.entrySet()) {
+                    Material material = entry.getKey();
+                    long craftedAmount = Math.max(0L,
+                            countPlayerItems(player, material) - entry.getValue());
+                    if (craftedAmount > 0L) {
+                        quests.progress(player, QuestType.CRAFT_ITEM, material.name(),
+                                (int) Math.min(Integer.MAX_VALUE, craftedAmount));
+                    }
+                }
+            });
+        }
     }
 
     private long countPlayerItems(Player player, Material material) {
