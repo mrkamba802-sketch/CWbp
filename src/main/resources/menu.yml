@@ -3,13 +3,16 @@
 # Слоты считаются с нуля (0-53). После правок выполните /bp reload.
 
 menu:
-  config-version: 2
+  config-version: 3
 
   main:
     title: "&8✦ &bБоевой пропуск"
     size: 45
     border:
-      enabled: false
+      enabled: true
+      material: LIGHT_BLUE_STAINED_GLASS_PANE
+      alternate-material: LIME_STAINED_GLASS_PANE
+      name: " "
     slots:
       free: [10, 11, 12, 13, 14, 15, 16]
       levels: [19, 20, 21, 22, 23, 24, 25]
@@ -36,9 +39,6 @@ menu:
       standard: [10, 12, 14, 16]
       medium: [20, 22, 24]
       premium: [28, 30, 32, 34]
-      standard-timer: 40
-      medium-timer: 41
-      premium-timer: 42
       back: 49
 
   progress-bar:
@@ -86,7 +86,7 @@ menu:
       material: BARRIER
       name: "&c🔒 Премиум-награда уровня {level}"
       lore:
-        - "&c🔒 Требуется право anarchybp.premium"
+        - "&c🔒 Требуется право cwbp.premium"
       glow: false
     level:
       material: AUTO
@@ -122,18 +122,12 @@ menu:
       name: "&dПРЕМИУМ ЗАДАНИЯ"
       lore: ["&7Доступ по праву cwbp.premium"]
       glow: false
-    standard-timer:
-      material: CLOCK
       name: "&bОбычные задания"
       lore: ["&7Обновление через: &f{timer}"]
       glow: false
-    medium-timer:
-      material: CLOCK
       name: "&bСредние задания"
       lore: ["&7Обновление через: &f{timer}"]
       glow: false
-    premium-timer:
-      material: CLOCK
       name: "&bПремиум задания"
       lore: ["&7Обновление через: &f{timer}"]
       glow: false
