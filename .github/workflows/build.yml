@@ -41,6 +41,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: target/CW-BattlePass-1.0.4.jar
+          path: target/CW-BattlePass-1.0.0.jar
           if-no-files-found: error
           retention-days: 30
