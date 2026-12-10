@@ -199,7 +199,7 @@ quests:
         target: ANY
         amount: 1
         reward: 2
-        icon: IRON_SWORD
+        icon: SHIELD
       - id: s_iron_miner
         name: "&fЖелезная шахта"
         description: "&7Добудьте железную руду."
@@ -345,7 +345,7 @@ quests:
         target: ANY
         amount: 8
         reward: 3
-        icon: IRON_SWORD
+        icon: SHIELD
       - id: m_fishing
         name: "&bМорской промысел"
         description: "&7Поймайте рыбу."
