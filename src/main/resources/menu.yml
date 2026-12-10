@@ -86,13 +86,6 @@ menu:
       lore:
         - "&c🔒 Требуется право cwbp.premium"
       glow: false
-    xp-locked-reward:
-      material: BARRIER
-      name: "&c🔒 Недостаточно Боевого опыта"
-      lore:
-        - "&7Для первой награды нужно: &e{required_xp}"
-        - "&7Твой баланс: &f{balance}"
-      glow: false
     level:
       material: AUTO
       name: "&aУровень {level}"

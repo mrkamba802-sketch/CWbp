@@ -317,9 +317,9 @@ public final class BattlePassMenu implements Listener {
             return;
         }
         if (index == 0 && data.getBalance() < 3L) {
-            plugin.sendMessage(player, "reward.first-requires-xp", Map.of(
-                    "balance", Long.toString(data.getBalance()),
-                    "required", "3"
+            plugin.sendMessage(player, "reward.level-locked", Map.of(
+                    "level", Integer.toString(levelNumber),
+                    "xp", "3"
             ));
             return;
         }
@@ -395,9 +395,10 @@ public final class BattlePassMenu implements Listener {
                 "track", premium ? "Премиум-награда" : "Бесплатная награда",
                 "amount", Integer.toString(number(reward, "amount", 1)),
                 "reward_name", string(reward, "name", "&fНаграда уровня " + level),
-                "status", claimed ? "Уже получено" : !unlocked ? "Уровень закрыт" : "Нажмите, чтобы забрать",
-                "balance", Long.toString(balance),
-                "required_xp", "3"
+                "status", claimed ? "Уже получено"
+                        : !unlocked ? "Уровень закрыт"
+                        : firstReward && balance < 3L ? "Нужно 3 Боевого опыта"
+                        : "Нажмите, чтобы забрать"
         );
 
         boolean locked = premium && !hasPremiumRewardAccess(player);
@@ -407,14 +408,6 @@ public final class BattlePassMenu implements Listener {
                     List.of("&c🔒 Требуется право cwbp.premium"),
                     false, placeholders);
         }
-        if (firstReward && balance < 3L) {
-            return configuredItem("items.xp-locked-reward", Material.BARRIER,
-                    "&c🔒 Недостаточно Боевого опыта",
-                    List.of("&7Для первой награды нужно: &e{required_xp}",
-                            "&7Твой баланс: &f{balance}"),
-                    false, placeholders);
-        }
-
         Material rewardMaterial = Material.matchMaterial(string(reward, "material", "CHEST"));
         if (rewardMaterial == null || rewardMaterial.isAir()) {
             rewardMaterial = Material.CHEST;

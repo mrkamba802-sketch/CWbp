@@ -32,8 +32,6 @@ messages:
       - "&7Награда: &e{reward} &8× &e{amount}"
       - "&8&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
       - ""
-    first-requires-xp:
-      - "{prefix}&cДля первой обычной и премиум-награды нужно минимум &e{required} Боевого опыта&c. Твой баланс: &f{balance}&c."
     already-claimed:
       - "{prefix}&eЭта награда уже получена."
     level-locked:
