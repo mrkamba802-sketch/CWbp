@@ -1,5 +1,7 @@
 # CW-BattlePass
 
+**Author:** ClacyWorld
+
 Боевой пропуск для Paper: две ветки наград, задания трёх категорий, SQLite-экономика «Боевой опыт» и PlaceholderAPI.
 
 ## Сборка
@@ -44,3 +46,13 @@ JAR появится в `target/CW-BattlePass-1.0.0.jar`. GitHub Actions так�
 Исходники компилируются в байткод Java 21 и используют API Paper 1.21.4. Серверы Paper 1.21.x работают на Java 21. Для Paper 26.x требуется Java 25 на самом сервере; Java 21 не может запускать сервер 26.x. Совместимость плагина с будущими изменениями API Paper 26.x зависит от обратной совместимости конкретного выпуска.
 
 Данные сохраняются в `plugins/CW-BattlePass/database.db` (SQLite).
+
+
+## Security notes
+
+- Admin commands require `anarchybp.admin` (OP by default).
+- Menu reward claims are stored in SQLite before delivery to prevent reward duplication after a server crash. This is an at-most-once policy: a crash after the database write but before item delivery can consume the claim without delivering the item.
+- Cancelled block-break, crafting and fishing events do not advance quests. Quest reset times are checked before progress is applied.
+- SQL queries use prepared statements. Never grant `anarchybp.admin` to untrusted users.
+- The optional `commands` reward field executes commands as the server console. Only trusted administrators should be allowed to edit `config.yml`; use only commands you trust.
+- The plugin has received a source-level review, not a penetration test or a live multiplayer exploit test.
