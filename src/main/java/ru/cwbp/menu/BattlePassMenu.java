@@ -33,9 +33,9 @@ public final class BattlePassMenu implements Listener {
     private static final int[] DEFAULT_FREE_SLOTS = {10, 11, 12, 13, 14, 15, 16};
     private static final int[] DEFAULT_LEVEL_SLOTS = {19, 20, 21, 22, 23, 24, 25};
     private static final int[] DEFAULT_PREMIUM_SLOTS = {28, 29, 30, 31, 32, 33, 34};
-    private static final int[] DEFAULT_STANDARD_SLOTS = {10, 12, 14, 16};
-    private static final int[] DEFAULT_MEDIUM_SLOTS = {20, 22, 24};
-    private static final int[] DEFAULT_QUEST_PREMIUM_SLOTS = {28, 30, 32, 34};
+    private static final int[] DEFAULT_STANDARD_SLOTS = {11, 12, 14, 15};
+    private static final int[] DEFAULT_MEDIUM_SLOTS = {21, 22, 23};
+    private static final int[] DEFAULT_QUEST_PREMIUM_SLOTS = {29, 30, 32, 33};
 
     private final CWBattlePassPlugin plugin;
 
@@ -155,6 +155,12 @@ public final class BattlePassMenu implements Listener {
                 slots("quests.slots.medium", DEFAULT_MEDIUM_SLOTS));
         setQuestRow(inventory, player, data, QuestCategory.PREMIUM,
                 slots("quests.slots.premium", DEFAULT_QUEST_PREMIUM_SLOTS));
+
+        setConfigured(inventory, "quests.slots.premium-heading",
+                configuredItem("items.premium-heading", Material.PURPLE_STAINED_GLASS_PANE,
+                        "&dПРЕМИУМ ЗАДАНИЯ",
+                        List.of("&7Премиум-задания доступны с правом cwbp.premium"),
+                        false, Map.of()));
 
         setConfigured(inventory, "quests.slots.back",
                 configuredItem("items.back", Material.ARROW, "&e← Вернуться к пропуску",
