@@ -437,7 +437,7 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
 
     private void migrateMenuConfig(File file) {
         int configVersion = menuConfig.getInt("menu.config-version", 0);
-        if (configVersion >= 4) {
+        if (configVersion >= 5) {
             return;
         }
 
@@ -510,11 +510,30 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
             menuConfig.set("menu.items.premium-heading", null);
         }
 
-        menuConfig.set("menu.config-version", 4);
+        if (configVersion < 5) {
+            // Exact requested 9-slot layout for the three quest categories.
+            if (menuConfig.getIntegerList("menu.quests.slots.standard")
+                    .equals(java.util.List.of(10, 11, 13, 14))) {
+                menuConfig.set("menu.quests.slots.standard", java.util.List.of(11, 12, 14, 15));
+            }
+            if (menuConfig.getIntegerList("menu.quests.slots.medium")
+                    .equals(java.util.List.of(20, 21, 22))) {
+                menuConfig.set("menu.quests.slots.medium", java.util.List.of(21, 22, 23));
+            }
+            if (menuConfig.getIntegerList("menu.quests.slots.premium")
+                    .equals(java.util.List.of(28, 29, 31, 32))) {
+                menuConfig.set("menu.quests.slots.premium", java.util.List.of(29, 30, 32, 33));
+            }
+            if (!menuConfig.contains("menu.quests.slots.premium-heading")) {
+                menuConfig.set("menu.quests.slots.premium-heading", 31);
+            }
+        }
+
+        menuConfig.set("menu.config-version", 5);
 
         try {
             menuConfig.save(file);
-            getLogger().info("Migrated menu.yml to layout version 3.");
+            getLogger().info("Migrated menu.yml to layout version 5.");
         } catch (IOException exception) {
             getLogger().warning("Could not save migrated menu.yml: " + exception.getMessage());
         }
