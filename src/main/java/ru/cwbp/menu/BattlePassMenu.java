@@ -21,6 +21,7 @@ import ru.cwbp.data.PlayerData.QuestProgress;
 import ru.cwbp.quest.QuestService.QuestDefinition;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -242,21 +243,30 @@ public final class BattlePassMenu implements Listener {
         long requiredXp = number(level, "xp", 0);
 
         if (data.getTotalEarned() < requiredXp) {
-            player.sendMessage(CWBattlePassPlugin.color("&cЭтот уровень ещё не открыт."));
+            plugin.sendMessage(player, "reward.level-locked", Map.of(
+                    "level", Integer.toString(levelNumber),
+                    "xp", Long.toString(requiredXp)
+            ));
             return;
         }
         if (premium && !hasPremiumRewardAccess(player)) {
-            player.sendMessage(CWBattlePassPlugin.color("&cДля премиум-наград требуется право cwbp.premium."));
+            plugin.sendMessage(player, "reward.premium-locked", Map.of(
+                    "level", Integer.toString(levelNumber)
+            ));
             return;
         }
         if (data.getClaimed(premium).contains(levelNumber)) {
-            player.sendMessage(CWBattlePassPlugin.color("&eЭта награда уже получена."));
+            plugin.sendMessage(player, "reward.already-claimed", Map.of(
+                    "level", Integer.toString(levelNumber)
+            ));
             return;
         }
 
         Map<?, ?> reward = map(level.get(premium ? "premium" : "free"));
         if (!isValidReward(reward)) {
-            player.sendMessage(CWBattlePassPlugin.color("&cНаграда настроена некорректно. Сообщите администрации."));
+            plugin.sendMessage(player, "reward.invalid", Map.of(
+                    "level", Integer.toString(levelNumber)
+            ));
             plugin.getLogger().warning("Invalid " + (premium ? "premium" : "free")
                     + " reward configuration at level " + levelNumber + ".");
             return;
@@ -268,7 +278,16 @@ public final class BattlePassMenu implements Listener {
         plugin.saveData(data);
         giveReward(player, reward, levelNumber);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.3f);
-        player.sendMessage(CWBattlePassPlugin.color("&aНаграда уровня &f" + levelNumber + " &aполучена!"));
+
+        String rewardName = string(reward, "name",
+                string(reward, "material", "Особая награда"));
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("player", player.getName());
+        placeholders.put("level", Integer.toString(levelNumber));
+        placeholders.put("reward", rewardName);
+        placeholders.put("amount", Integer.toString(number(reward, "amount", 1)));
+        placeholders.put("track", premium ? "Премиум" : "Бесплатная");
+        plugin.sendMessage(player, "reward.claimed", placeholders);
         openMain(player, page);
     }
 
@@ -296,7 +315,7 @@ public final class BattlePassMenu implements Listener {
 
         Material material = Material.matchMaterial(string(reward, "material", "PAPER"));
         if (material == null || material.isAir()) {
-            player.sendMessage(CWBattlePassPlugin.color("&cУ награды не настроен предмет или команда."));
+            plugin.sendMessage(player, "reward.delivery-error");
             return;
         }
         int amount = Math.max(1, Math.min(1_000_000, number(reward, "amount", 1)));
