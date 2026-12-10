@@ -116,6 +116,13 @@ public final class BattlePassMenu implements Listener {
                         "&fСредние: &e" + timer(data, QuestCategory.MEDIUM),
                         "&fПремиум: &e" + timer(data, QuestCategory.PREMIUM)), true));
 
+        inventory.setItem(13, item(Material.LIGHT_BLUE_STAINED_GLASS_PANE, "&bОБЫЧНЫЕ ЗАДАНИЯ",
+                List.of("&7Обновление каждые 4 часа"), false));
+        inventory.setItem(21, item(Material.LIME_STAINED_GLASS_PANE, "&aСРЕДНИЕ ЗАДАНИЯ",
+                List.of("&7Обновление каждые 24 часа"), false));
+        inventory.setItem(31, item(Material.PURPLE_STAINED_GLASS_PANE, "&dПРЕМИУМ ЗАДАНИЯ",
+                List.of("&7Доступ по праву cwbp.premium"), false));
+
         setQuestRow(inventory, player, data, QuestCategory.STANDARD, STANDARD_SLOTS);
         setQuestRow(inventory, player, data, QuestCategory.MEDIUM, MEDIUM_SLOTS);
         setQuestRow(inventory, player, data, QuestCategory.PREMIUM, PREMIUM_SLOTS);
@@ -343,7 +350,7 @@ public final class BattlePassMenu implements Listener {
     }
 
     private boolean hasPremiumRewardAccess(Player player) {
-        return player.hasPermission("anarchybp.premium") || player.hasPermission("cwbp.premium");
+        return player.hasPermission("anarchybp.premium");
     }
 
     private void fillBorder(Inventory inventory) {
