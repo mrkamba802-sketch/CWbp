@@ -202,13 +202,31 @@ public final class BattlePassMenu implements Listener {
         }
 
         Map<?, ?> reward = map(level.get(premium ? "premium" : "free"));
-        giveReward(player, reward, levelNumber);
+        if (!isValidReward(reward)) {
+            player.sendMessage(CWBattlePassPlugin.color("&cНаграда настроена некорректно. Сообщите администрации."));
+            plugin.getLogger().warning("Invalid " + (premium ? "premium" : "free")
+                    + " reward configuration at level " + levelNumber + ".");
+            return;
+        }
+
+        // Persist the claim before delivery: a server crash cannot let the same reward be claimed twice.
         data.getClaimed(premium).add(levelNumber);
         data.markDirty();
         plugin.saveData(data);
+        giveReward(player, reward, levelNumber);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.3f);
         player.sendMessage(CWBattlePassPlugin.color("&aНаграда уровня &f" + levelNumber + " &aполучена!"));
         openMain(player, page);
+    }
+
+    private boolean isValidReward(Map<?, ?> reward) {
+        List<?> commands = list(reward.get("commands"));
+        if (commands.stream().anyMatch(value -> value != null && !String.valueOf(value).isBlank())) {
+            return true;
+        }
+        Material material = Material.matchMaterial(string(reward, "material", "PAPER"));
+        int amount = number(reward, "amount", 1);
+        return material != null && !material.isAir() && amount > 0;
     }
 
     private void giveReward(Player player, Map<?, ?> reward, int level) {
@@ -228,7 +246,7 @@ public final class BattlePassMenu implements Listener {
             player.sendMessage(CWBattlePassPlugin.color("&cУ награды не настроен предмет или команда."));
             return;
         }
-        int amount = Math.max(1, number(reward, "amount", 1));
+        int amount = Math.max(1, Math.min(1_000_000, number(reward, "amount", 1)));
         ItemStack stack = new ItemStack(material, amount);
         Map<Integer, ItemStack> overflow = player.getInventory().addItem(stack);
         overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
