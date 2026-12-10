@@ -1,4 +1,4 @@
-# Security review — CW-BattlePass 1.0.1
+# Security review — CW-BattlePass
 
 **Author:** ClacyWorld  
 **Review type:** source-level review of the plugin code and build dependencies  
@@ -13,7 +13,7 @@ No direct player-controlled SQL injection or player-controlled server-console co
 ## Changes made during review
 
 - The plugin descriptor and PlaceholderAPI expansion now identify the author as **ClacyWorld**.
-- Administrator commands remain protected by `anarchybp.admin` (OP by default).
+- Administrator commands remain protected by `cwbp.admin` (OP by default).
 - SQL statements use prepared statements for UUID and player-name parameters.
 - Block-break, craft and fish quest progress ignores cancelled events and runs at monitor priority.
 - Quest expiration is checked before progress is applied.
@@ -29,7 +29,7 @@ No direct player-controlled SQL injection or player-controlled server-console co
 1. **Console reward commands:** values in `battlepass.levels.*.(free|premium).commands` are dispatched as the server console. Only trusted administrators should be able to edit `config.yml`. Leave these lists empty unless a command reward is deliberately configured and reviewed.
 2. **At-most-once reward delivery:** the claim is persisted before delivery to prevent duplication. A process crash in the small interval after the database commit and before inventory/command delivery can consume the claim without delivering the reward. This trade-off favors preventing duplicated items/commands.
 3. **PlaceholderAPI 26.4 support:** the project compiles against PlaceholderAPI 2.12.3, but upstream currently lists its compatibility through Paper 26.2. The expansion uses the basic PlaceholderExpansion API; runtime behavior on Paper 26.4 still depends on the PlaceholderAPI build installed on the server and has not been live-tested.
-4. **Permissions:** do not give `anarchybp.admin` to untrusted users. The `wipe` command permanently deletes all plugin player data.
+4. **Permissions:** do not give `cwbp.admin` to untrusted users. The `wipe` command permanently deletes all plugin player data.
 5. **Environment:** keep server, Paper, Java, PlaceholderAPI and other plugins updated; restrict filesystem access to the plugin data folder and its `database.db`.
 
 ## Build verification
