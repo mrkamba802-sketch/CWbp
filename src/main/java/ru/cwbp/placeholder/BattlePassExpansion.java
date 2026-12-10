@@ -19,7 +19,7 @@ public final class BattlePassExpansion extends PlaceholderExpansion {
 
     @Override
     public @NotNull String getAuthor() {
-        return "CW-BattlePass";
+        return "ClacyWorld";
     }
 
     @Override
