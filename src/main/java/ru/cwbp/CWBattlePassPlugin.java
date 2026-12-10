@@ -437,7 +437,7 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
 
     private void migrateMenuConfig(File file) {
         int configVersion = menuConfig.getInt("menu.config-version", 0);
-        if (configVersion >= 3) {
+        if (configVersion >= 4) {
             return;
         }
 
@@ -486,7 +486,31 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
         menuConfig.set("menu.items.standard-timer", null);
         menuConfig.set("menu.items.medium-timer", null);
         menuConfig.set("menu.items.premium-timer", null);
-        menuConfig.set("menu.config-version", 3);
+        if (configVersion < 4) {
+            // New quest rows: standard pair + pane + pair; medium triple;
+            // premium pair + pane + pair. Keep any custom slot arrangement.
+            if (menuConfig.getIntegerList("menu.quests.slots.standard")
+                    .equals(java.util.List.of(10, 12, 14, 16))) {
+                menuConfig.set("menu.quests.slots.standard", java.util.List.of(10, 11, 13, 14));
+            }
+            if (menuConfig.getIntegerList("menu.quests.slots.medium")
+                    .equals(java.util.List.of(20, 22, 24))) {
+                menuConfig.set("menu.quests.slots.medium", java.util.List.of(20, 21, 22));
+            }
+            if (menuConfig.getIntegerList("menu.quests.slots.premium")
+                    .equals(java.util.List.of(28, 30, 32, 34))) {
+                menuConfig.set("menu.quests.slots.premium", java.util.List.of(28, 29, 31, 32));
+            }
+
+            menuConfig.set("menu.quests.slots.standard-heading", null);
+            menuConfig.set("menu.quests.slots.medium-heading", null);
+            menuConfig.set("menu.quests.slots.premium-heading", null);
+            menuConfig.set("menu.items.standard-heading", null);
+            menuConfig.set("menu.items.medium-heading", null);
+            menuConfig.set("menu.items.premium-heading", null);
+        }
+
+        menuConfig.set("menu.config-version", 4);
 
         try {
             menuConfig.save(file);
