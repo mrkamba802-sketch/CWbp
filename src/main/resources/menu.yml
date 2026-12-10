@@ -3,7 +3,7 @@
 # Слоты считаются с нуля (0-53). После правок выполните /bp reload.
 
 menu:
-  config-version: 4
+  config-version: 5
 
   main:
     title: "&8✦ &bБоевой пропуск"
@@ -33,9 +33,10 @@ menu:
       name: " "
     slots:
       header: 4
-      standard: [10, 11, 13, 14]
-      medium: [20, 21, 22]
-      premium: [28, 29, 31, 32]
+      standard: [11, 12, 14, 15]
+      medium: [21, 22, 23]
+      premium: [29, 30, 32, 33]
+      premium-heading: 31
       back: 49
 
   progress-bar:
@@ -104,6 +105,11 @@ menu:
         - "&fСредние: &e{medium_timer}"
         - "&fПремиум: &e{premium_timer}"
       glow: true
+    premium-heading:
+      material: PURPLE_STAINED_GLASS_PANE
+      name: "&dПРЕМИУМ ЗАДАНИЯ"
+      lore: ["&7Доступно с правом cwbp.premium"]
+      glow: false
     back:
       material: ARROW
       name: "&e← Вернуться к пропуску"
