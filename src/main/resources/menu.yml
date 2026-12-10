@@ -122,15 +122,6 @@ menu:
       name: "&dПРЕМИУМ ЗАДАНИЯ"
       lore: ["&7Доступ по праву cwbp.premium"]
       glow: false
-      name: "&bОбычные задания"
-      lore: ["&7Обновление через: &f{timer}"]
-      glow: false
-      name: "&bСредние задания"
-      lore: ["&7Обновление через: &f{timer}"]
-      glow: false
-      name: "&bПремиум задания"
-      lore: ["&7Обновление через: &f{timer}"]
-      glow: false
     back:
       material: ARROW
       name: "&e← Вернуться к пропуску"
