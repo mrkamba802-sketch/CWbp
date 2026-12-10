@@ -2,11 +2,11 @@
 
 **Author:** ClacyWorld
 
-**Version:** 1.0.3
+**Version:** 1.0.4
 
 Боевой пропуск для Paper: две ветки наград, задания трёх категорий, SQLite-экономика «Боевой опыт» и PlaceholderAPI.
 
-## Настройка наград и меню (1.0.3)
+## Настройка наград и меню (1.0.4)
 
 Настройки разделены на два файла:
 
@@ -55,7 +55,7 @@ commands:
 mvn -B clean package
 ```
 
-JAR появится в `target/CW-BattlePass-1.0.3.jar`. GitHub Actions также собирает его при каждом push в `main` и публикует как артефакт workflow **Build CW-BattlePass**.
+JAR появится в `target/CW-BattlePass-1.0.4.jar`. GitHub Actions также собирает его при каждом push в `main` и публикует как артефакт workflow **Build CW-BattlePass**.
 
 ## Установка
 
@@ -109,3 +109,10 @@ JAR появится в `target/CW-BattlePass-1.0.3.jar`. GitHub Actions так�
 ## Crafting progress fix (1.0.2)
 
 Crafting quests count the actual increase in the player's inventory and cursor after a crafting action, rather than only the result amount of one recipe. Shift-click batches (for example, 128 torches crafted in one action) are coalesced and measured once per player per tick to avoid double counting when the server emits more than one craft event for a batch.
+
+
+## Крафт и упрощённое меню (1.0.4)
+
+Прогресс заданий на крафт считается по факту успешных событий крафта, а не по количеству предметов, оставшихся в инвентаре. Поэтому крафт засчитывается, даже если результат не поместился в заполненный инвентарь и был выброшен в мир; последующее выбрасывание результата не отменяет прогресс. Пакетные события shift-click суммируются по материалу за тик.
+
+Главное меню `/bp` упрощено: отключена декоративная рамка и скрыты отдельные элементы заголовка и баланса. Сохранены три ряда бесплатных наград, уровней и премиум-наград, а также кнопки страниц и перехода к заданиям. Настройки расположения остаются доступны в `menu.yml`.
