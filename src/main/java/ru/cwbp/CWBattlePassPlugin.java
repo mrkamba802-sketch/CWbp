@@ -46,8 +46,8 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
     private BattlePassMenu menus;
     private FileConfiguration menuConfig;
     private Runnable expansionCleanup;
-    private final Map<UUID, Map<Material, Long>> pendingCraftSnapshots = new HashMap<>();
-    private final Set<UUID> scheduledCraftSnapshots = new HashSet<>();
+    private final Map<UUID, Map<Material, Long>> pendingCraftAmounts = new HashMap<>();
+    private final Set<UUID> scheduledCraftProgress = new HashSet<>();
     private int saveCounter;
 
     @Override
@@ -162,55 +162,37 @@ public final class CWBattlePassPlugin extends JavaPlugin implements Listener {
             return;
         }
 
-        // Recipe#getResult() is only the output of one recipe operation.
-        // Shift-click can create many operations at once, so snapshot the
-        // player's inventory/cursor before the click and compare next tick.
-        Material craftedMaterial = event.getRecipe().getResult().getType();
-        if (craftedMaterial.isAir()) {
+        // Count successful crafting events, not inventory deltas. Shift-click can
+        // fire one event per craft operation; this also works when the output
+        // cannot be inserted into a full inventory and is dropped by the server.
+        ItemStack recipeResult = event.getRecipe().getResult();
+        Material craftedMaterial = recipeResult.getType();
+        if (craftedMaterial.isAir() || recipeResult.getAmount() <= 0) {
             return;
         }
 
         UUID playerId = player.getUniqueId();
-        Map<Material, Long> snapshots = pendingCraftSnapshots.computeIfAbsent(
+        Map<Material, Long> totals = pendingCraftAmounts.computeIfAbsent(
                 playerId, ignored -> new HashMap<>());
-        snapshots.putIfAbsent(craftedMaterial, countPlayerItems(player, craftedMaterial));
+        long amount = recipeResult.getAmount();
+        totals.merge(craftedMaterial, amount,
+                (current, added) -> Long.MAX_VALUE - current < added ? Long.MAX_VALUE : current + added);
 
-        // Multiple CraftItemEvents can be fired for one shift-click batch.
-        // Coalesce them into one before/after comparison per player per tick.
-        if (scheduledCraftSnapshots.add(playerId)) {
+        // Merge all recipe operations from one shift-click into one quest update.
+        if (scheduledCraftProgress.add(playerId)) {
             Bukkit.getScheduler().runTask(this, () -> {
-                scheduledCraftSnapshots.remove(playerId);
-                Map<Material, Long> beforeCounts = pendingCraftSnapshots.remove(playerId);
-                if (beforeCounts == null || !player.isOnline()) {
+                scheduledCraftProgress.remove(playerId);
+                Map<Material, Long> crafted = pendingCraftAmounts.remove(playerId);
+                if (crafted == null || !player.isOnline()) {
                     return;
                 }
 
-                for (Map.Entry<Material, Long> entry : beforeCounts.entrySet()) {
-                    Material material = entry.getKey();
-                    long craftedAmount = Math.max(0L,
-                            countPlayerItems(player, material) - entry.getValue());
-                    if (craftedAmount > 0L) {
-                        quests.progress(player, QuestType.CRAFT_ITEM, material.name(),
-                                (int) Math.min(Integer.MAX_VALUE, craftedAmount));
-                    }
+                for (Map.Entry<Material, Long> entry : crafted.entrySet()) {
+                    quests.progress(player, QuestType.CRAFT_ITEM, entry.getKey().name(),
+                            (int) Math.min(Integer.MAX_VALUE, entry.getValue()));
                 }
             });
         }
-    }
-
-    private long countPlayerItems(Player player, Material material) {
-        long total = 0L;
-        for (ItemStack item : player.getInventory().getContents()) {
-            if (item != null && item.getType() == material) {
-                total += item.getAmount();
-            }
-        }
-
-        ItemStack cursor = player.getItemOnCursor();
-        if (cursor != null && cursor.getType() == material) {
-            total += cursor.getAmount();
-        }
-        return total;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
