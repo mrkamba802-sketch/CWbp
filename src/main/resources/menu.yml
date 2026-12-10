@@ -1,0 +1,189 @@
+# CW-BattlePass: настройка внешнего вида всех GUI.
+# Цвета: &a, &b, &c и т. д. Размер меню: 9, 18, 27, 36, 45 или 54.
+# Слоты считаются с нуля (0-53). После правок выполните /bp reload.
+
+menu:
+  main:
+    title: "&8✦ &bБоевой пропуск &8| &fСтраница {page}"
+    size: 54
+    border:
+      enabled: true
+      material: LIGHT_BLUE_STAINED_GLASS_PANE
+      alternate-material: LIME_STAINED_GLASS_PANE
+      name: " "
+    slots:
+      free: [10, 11, 12, 13, 14, 15, 16]
+      levels: [19, 20, 21, 22, 23, 24, 25]
+      premium: [28, 29, 30, 31, 32, 33, 34]
+      header: 4
+      previous: 45
+      balance: 49
+      quests: 51
+      next: 53
+
+  quests:
+    title: "&8✦ &bВсе задания Боевого Пропуска"
+    size: 54
+    border:
+      enabled: true
+      material: LIGHT_BLUE_STAINED_GLASS_PANE
+      alternate-material: LIME_STAINED_GLASS_PANE
+      name: " "
+    slots:
+      header: 4
+      standard-heading: 13
+      medium-heading: 21
+      premium-heading: 31
+      standard: [10, 12, 14, 16]
+      medium: [20, 22, 24]
+      premium: [28, 30, 32, 34]
+      standard-timer: 40
+      medium-timer: 41
+      premium-timer: 42
+      back: 49
+
+  progress-bar:
+    length: 10
+    complete: "■"
+    incomplete: "□"
+    complete-color: "&a"
+    incomplete-color: "&7"
+
+  # Для каждого элемента можно менять material, name, lore, glow.
+  # В lore и name поддерживаются плейсхолдеры в фигурных скобках.
+  items:
+    main-header:
+      material: NETHER_STAR
+      name: "&b✦ &fБОЕВОЙ ПРОПУСК"
+      lore:
+        - "&7Текущий уровень: &b{current_level}"
+        - "&7Накоплено: &b{total_xp} &7Боевого опыта"
+        - "&7Баланс: &e{balance}"
+        - ""
+        - "&aНажмите на награду, чтобы забрать её."
+      glow: true
+    previous:
+      material: ARROW
+      name: "&e← Назад"
+      lore: ["&7Предыдущая страница"]
+      glow: false
+    balance:
+      material: SUNFLOWER
+      name: "&eВаш баланс"
+      lore:
+        - "&7Боевой опыт: &b{balance}"
+        - "&7Всего заработано за сезон: &f{total_xp}"
+      glow: true
+    quests-button:
+      material: BOOK
+      name: "&bЗадания Боевого Пропуска"
+      lore:
+        - "&7Открыть все 3 категории заданий"
+        - "&7на одной странице."
+      glow: true
+    next:
+      material: ARROW
+      name: "&eВперёд →"
+      lore: ["&7Следующая страница"]
+      glow: false
+    empty-reward:
+      material: GRAY_STAINED_GLASS_PANE
+      name: "&7—"
+      lore: []
+      glow: false
+
+    reward:
+      name: "&fНаграда уровня {level}"
+      lore:
+        - "{track}"
+        - "&7Требуется опыта: &b{xp}"
+        - ""
+        - "&e{status}"
+      glow: false
+    locked-reward:
+      material: BARRIER
+      name: "&c🔒 Премиум-награда уровня {level}"
+      lore:
+        - "&c🔒 Требуется право anarchybp.premium"
+      glow: false
+    level:
+      material: EXPERIENCE_BOTTLE
+      name: "&aУровень {level}"
+      lore:
+        - "&7Необходимо: &b{xp} Боевого опыта"
+        - "&7Статус: {status}"
+      glow: false
+
+    quest-header:
+      material: ENCHANTED_BOOK
+      name: "&b✦ &fВАШИ ЗАДАНИЯ"
+      lore:
+        - "&7Баланс: &e{balance} Боевого опыта"
+        - "&7Всего заработано: &b{total_xp}"
+        - ""
+        - "&fОбычные: &e{standard_timer}"
+        - "&fСредние: &e{medium_timer}"
+        - "&fПремиум: &e{premium_timer}"
+      glow: true
+    standard-heading:
+      material: LIGHT_BLUE_STAINED_GLASS_PANE
+      name: "&bОБЫЧНЫЕ ЗАДАНИЯ"
+      lore: ["&7Обновление каждые {standard_reset}"]
+      glow: false
+    medium-heading:
+      material: LIME_STAINED_GLASS_PANE
+      name: "&aСРЕДНИЕ ЗАДАНИЯ"
+      lore: ["&7Обновление каждые {medium_reset}"]
+      glow: false
+    premium-heading:
+      material: PURPLE_STAINED_GLASS_PANE
+      name: "&dПРЕМИУМ ЗАДАНИЯ"
+      lore: ["&7Доступ по праву cwbp.premium"]
+      glow: false
+    standard-timer:
+      material: CLOCK
+      name: "&bОбычные задания"
+      lore: ["&7Обновление через: &f{timer}"]
+      glow: false
+    medium-timer:
+      material: CLOCK
+      name: "&bСредние задания"
+      lore: ["&7Обновление через: &f{timer}"]
+      glow: false
+    premium-timer:
+      material: CLOCK
+      name: "&bПремиум задания"
+      lore: ["&7Обновление через: &f{timer}"]
+      glow: false
+    back:
+      material: ARROW
+      name: "&e← Вернуться к пропуску"
+      lore: ["&7Вернуться к наградам"]
+      glow: false
+    empty-quest:
+      material: GRAY_STAINED_GLASS_PANE
+      name: "&7Нет задания"
+      lore: []
+      glow: false
+    unavailable-quest:
+      material: BARRIER
+      name: "&cЗадание недоступно"
+      lore: ["&7ID: {id}"]
+      glow: false
+    locked-quest:
+      material: BARRIER
+      name: "&c🔒 {name}"
+      lore: ["&c🔒 Требуется право cwbp.premium"]
+      glow: false
+    quest:
+      material: PAPER
+      name: "&b{name}"
+      lore:
+        - "&7Категория: &f{category}"
+        - "&7{description}"
+        - ""
+        - "&eНаграда: &b+{reward} Боевого опыта"
+        - "&a{progress_bar} &f{percent}% &7({progress}/{goal})"
+        - ""
+        - "&eВыполняйте задание, чтобы получить награду."
+      glow: false
