@@ -11,6 +11,7 @@ import ru.cwbp.data.PlayerData;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,8 +28,9 @@ public final class BPCommand implements CommandExecutor, TabCompleter {
         if (args.length == 0) {
             if (sender instanceof Player player) {
                 plugin.getMenus().openMain(player, 0);
+                plugin.sendMessage(player, "menu.opened");
             } else {
-                sender.sendMessage("Эта команда доступна только игроку.");
+                plugin.sendMessage(sender, "command.player-only");
             }
             return true;
         }
@@ -38,8 +40,9 @@ public final class BPCommand implements CommandExecutor, TabCompleter {
             case "quests" -> {
                 if (sender instanceof Player player) {
                     plugin.getMenus().openQuests(player);
+                    plugin.sendMessage(player, "menu.quests-opened");
                 } else {
-                    sender.sendMessage("Эта команда доступна только игроку.");
+                    plugin.sendMessage(sender, "command.player-only");
                 }
             }
             case "balance" -> balance(sender, args);
@@ -47,27 +50,27 @@ public final class BPCommand implements CommandExecutor, TabCompleter {
             case "reset" -> reset(sender, args);
             case "wipe" -> wipe(sender, args);
             case "reload" -> reload(sender, args);
-            default -> sender.sendMessage(CWBattlePassPlugin.color(
-                    "&cИспользование: /bp [quests|balance|give|take|set|reset|wipe|reload]"));
+            default -> plugin.sendMessage(sender, "command.help");
         }
         return true;
     }
 
     private void balance(CommandSender sender, String[] args) {
         if (args.length > 2) {
-            sender.sendMessage(CWBattlePassPlugin.color("&cИспользование: /bp balance [игрок]"));
+            plugin.sendMessage(sender, "balance.usage");
             return;
         }
+
         PlayerData data;
         if (args.length == 1) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("Укажите игрока: /bp balance <игрок>");
+                plugin.sendMessage(sender, "balance.console-usage");
                 return;
             }
             data = plugin.getData(player);
         } else {
             if (!sender.hasPermission(ADMIN_PERMISSION)) {
-                sender.sendMessage(CWBattlePassPlugin.color("&cНедостаточно прав."));
+                plugin.sendMessage(sender, "command.no-permission");
                 return;
             }
             data = findTarget(sender, args[1]);
@@ -75,8 +78,11 @@ public final class BPCommand implements CommandExecutor, TabCompleter {
                 return;
             }
         }
-        sender.sendMessage(CWBattlePassPlugin.color("&b" + data.getName()
-                + " &7имеет &e" + data.getBalance() + " &7Боевого опыта."));
+
+        plugin.sendMessage(sender, "balance.value", Map.of(
+                "player", data.getName(),
+                "balance", Long.toString(data.getBalance())
+        ));
     }
 
     private void changeBalance(CommandSender sender, String[] args, String operation) {
@@ -84,23 +90,25 @@ public final class BPCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length != 3) {
-            sender.sendMessage(CWBattlePassPlugin.color("&cИспользование: /bp " + operation
-                    + " <игрок> <количество>"));
+            plugin.sendMessage(sender, "balance.change-usage", Map.of("operation", operation));
             return;
         }
+
         PlayerData data = findTarget(sender, args[1]);
         if (data == null) {
             return;
         }
+
         long amount;
         try {
             amount = Long.parseLong(args[2]);
         } catch (NumberFormatException exception) {
-            sender.sendMessage(CWBattlePassPlugin.color("&cКоличество должно быть целым числом."));
+            plugin.sendMessage(sender, "command.invalid-number");
             return;
         }
+
         if (amount < 0 || (operation.equals("give") || operation.equals("take")) && amount == 0) {
-            sender.sendMessage(CWBattlePassPlugin.color("&cКоличество должно быть положительным."));
+            plugin.sendMessage(sender, "command.positive-number");
             return;
         }
 
@@ -108,18 +116,28 @@ public final class BPCommand implements CommandExecutor, TabCompleter {
             case "give" -> plugin.addBattleXp(data, amount);
             case "take" -> {
                 if (!plugin.takeBattleXp(data, amount)) {
-                    sender.sendMessage(CWBattlePassPlugin.color("&cНедостаточно Боевого опыта."));
+                    plugin.sendMessage(sender, "balance.not-enough");
                     return;
                 }
             }
             case "set" -> plugin.setBattleXp(data, amount);
         }
+
         plugin.saveData(data);
-        sender.sendMessage(CWBattlePassPlugin.color("&aБаланс игрока &f" + data.getName()
-                + " &aтеперь: &b" + data.getBalance() + " &aБоевого опыта."));
+        plugin.sendMessage(sender, "balance.changed", Map.of(
+                "player", data.getName(),
+                "balance", Long.toString(data.getBalance()),
+                "amount", Long.toString(amount),
+                "operation", operation
+        ));
+
         Player online = Bukkit.getPlayer(data.getUuid());
         if (online != null) {
-            online.sendMessage(CWBattlePassPlugin.color("&eВаш баланс Боевого опыта: &b" + data.getBalance()));
+            plugin.sendMessage(online, "balance.changed-player", Map.of(
+                    "balance", Long.toString(data.getBalance()),
+                    "amount", Long.toString(amount),
+                    "operation", operation
+            ));
         }
     }
 
@@ -128,21 +146,22 @@ public final class BPCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length != 2) {
-            sender.sendMessage(CWBattlePassPlugin.color("&cИспользование: /bp reset <игрок>"));
+            plugin.sendMessage(sender, "reset.usage");
             return;
         }
+
         PlayerData data = findTarget(sender, args[1]);
         if (data == null) {
             return;
         }
+
         data.resetSeason();
         Player online = Bukkit.getPlayer(data.getUuid());
         if (online != null) {
             plugin.getQuests().ensureQuests(online, data);
         }
         plugin.saveData(data);
-        sender.sendMessage(CWBattlePassPlugin.color("&aПрогресс Боевого Пропуска игрока &f"
-                + data.getName() + " &aсброшен."));
+        plugin.sendMessage(sender, "reset.done", Map.of("player", data.getName()));
     }
 
     private void wipe(CommandSender sender, String[] args) {
@@ -150,12 +169,13 @@ public final class BPCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length != 1) {
-            sender.sendMessage(CWBattlePassPlugin.color("&cИспользование: /bp wipe"));
+            plugin.sendMessage(sender, "wipe.usage");
             return;
         }
+
         plugin.wipeSeason();
-        Bukkit.broadcastMessage(CWBattlePassPlugin.color("&cБоевой Пропуск полностью сброшен для нового сезона."));
-        sender.sendMessage(CWBattlePassPlugin.color("&aДанные всех игроков очищены."));
+        Bukkit.getOnlinePlayers().forEach(player -> plugin.sendMessage(player, "wipe.broadcast"));
+        plugin.sendMessage(sender, "wipe.done");
     }
 
     private void reload(CommandSender sender, String[] args) {
@@ -163,17 +183,18 @@ public final class BPCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length != 1) {
-            sender.sendMessage(CWBattlePassPlugin.color("&cИспользование: /bp reload"));
+            plugin.sendMessage(sender, "reload.usage");
             return;
         }
+
         plugin.reloadPluginConfig();
-        sender.sendMessage(CWBattlePassPlugin.color("&aКонфигурация CW-BattlePass перезагружена."));
+        plugin.sendMessage(sender, "reload.done");
     }
 
     private PlayerData findTarget(CommandSender sender, String name) {
         Optional<UUID> uuid = plugin.findPlayerUuid(name);
         if (uuid.isEmpty()) {
-            sender.sendMessage(CWBattlePassPlugin.color("&cИгрок &f" + name + " &cне найден в базе данных."));
+            plugin.sendMessage(sender, "player.not-found", Map.of("player", name));
             return null;
         }
         Player online = Bukkit.getPlayer(uuid.get());
@@ -184,7 +205,7 @@ public final class BPCommand implements CommandExecutor, TabCompleter {
         if (sender.hasPermission(ADMIN_PERMISSION)) {
             return true;
         }
-        sender.sendMessage(CWBattlePassPlugin.color("&cНедостаточно прав."));
+        plugin.sendMessage(sender, "command.no-permission");
         return false;
     }
 
