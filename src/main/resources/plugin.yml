@@ -1,5 +1,5 @@
 name: CW-BattlePass
-version: 1.0.2
+version: 1.0.3
 main: ru.cwbp.CWBattlePassPlugin
 api-version: '1.21'
 description: Боевой пропуск с двумя ветками наград, заданиями и валютой
