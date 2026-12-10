@@ -2,11 +2,11 @@
 
 **Author:** ClacyWorld
 
-**Version:** 1.0.4
+**Version:** 1.0.0
 
 Боевой пропуск для Paper: две ветки наград, задания трёх категорий, SQLite-экономика «Боевой опыт» и PlaceholderAPI.
 
-## Настройка наград и меню (1.0.4)
+## Настройка наград и меню (1.0.0)
 
 Настройки разделены на два файла:
 
@@ -55,7 +55,7 @@ commands:
 mvn -B clean package
 ```
 
-JAR появится в `target/CW-BattlePass-1.0.4.jar`. GitHub Actions также собирает его при каждом push в `main` и публикует как артефакт workflow **Build CW-BattlePass**.
+JAR появится в `target/CW-BattlePass-1.0.0.jar`. GitHub Actions также собирает его при каждом push в `main` и публикует как артефакт workflow **Build CW-BattlePass**.
 
 ## Установка
 
@@ -78,8 +78,9 @@ JAR появится в `target/CW-BattlePass-1.0.4.jar`. GitHub Actions так�
 
 ## Права
 
-- `anarchybp.admin` — администрирование (по умолчанию OP).
-- `anarchybp.premium` — премиум-ветка наград.
+- `cwbp.admin` — администрирование (по умолчанию OP).
+- `cwbp.premium` — премиум-награды и премиум-задания.
+- `cwbp.premium` — доступ к премиум-наградам и премиум-заданиям.
 - `cwbp.premium` — доступ к премиум-заданиям.
 
 `/bp set` устанавливает и баланс, и накопленный сезонный опыт. `/bp take` списывает только тратимый баланс: уже открытые уровни не закрываются при покупке товара.
@@ -98,10 +99,10 @@ JAR появится в `target/CW-BattlePass-1.0.4.jar`. GitHub Actions так�
 
 ## Security notes
 
-- Admin commands require `anarchybp.admin` (OP by default).
+- Admin commands require `cwbp.admin` (OP by default).
 - Menu reward claims are stored in SQLite before delivery to prevent reward duplication after a server crash. This is an at-most-once policy: a crash after the database write but before item delivery can consume the claim without delivering the item.
 - Cancelled block-break, crafting and fishing events do not advance quests. Quest reset times are checked before progress is applied.
-- SQL queries use prepared statements. Never grant `anarchybp.admin` to untrusted users.
+- SQL queries use prepared statements. Never grant `cwbp.admin` to untrusted users.
 - The optional `commands` reward field executes commands as the server console. Only trusted administrators should be allowed to edit `config.yml`; use only commands you trust.
 - The plugin has received a source-level review, not a penetration test or a live multiplayer exploit test.
 
@@ -111,8 +112,8 @@ JAR появится в `target/CW-BattlePass-1.0.4.jar`. GitHub Actions так�
 Crafting quests count the actual increase in the player's inventory and cursor after a crafting action, rather than only the result amount of one recipe. Shift-click batches (for example, 128 torches crafted in one action) are coalesced and measured once per player per tick to avoid double counting when the server emits more than one craft event for a batch.
 
 
-## Крафт и упрощённое меню (1.0.4)
+## Крафт и упрощённое меню (1.0.0)
 
 Прогресс заданий на крафт считается по факту успешных событий крафта, а не по количеству предметов, оставшихся в инвентаре. Поэтому крафт засчитывается, даже если результат не поместился в заполненный инвентарь и был выброшен в мир; последующее выбрасывание результата не отменяет прогресс. Пакетные события shift-click суммируются по материалу за тик.
 
-Главное меню `/bp` упрощено: отключена декоративная рамка и скрыты отдельные элементы заголовка и баланса. Сохранены три ряда бесплатных наград, уровней и премиум-наград, а также кнопки страниц и перехода к заданиям. Настройки расположения остаются доступны в `menu.yml`.
+Главное меню `/bp` упрощено: добавлена чередующаяся рамка из голубого и салатового стекла и скрыты отдельные элементы заголовка и баланса; в разделе заданий убраны три нижних индикатора таймера. Сохранены три ряда бесплатных наград, уровней и премиум-наград, а также кнопки страниц и перехода к заданиям. Настройки расположения остаются доступны в `menu.yml`.
