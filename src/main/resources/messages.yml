@@ -62,6 +62,10 @@ messages:
     positive-number:
       - "{prefix}&cКоличество должно быть положительным."
 
+  player:
+    not-found:
+      - "{prefix}&cИгрок &f{player} &cне найден в базе данных."
+
   balance:
     usage:
       - "{prefix}&cИспользование: &f/bp balance [игрок]"
